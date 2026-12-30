@@ -322,8 +322,8 @@ const _m1=new THREE.Matrix4(), _m2=new THREE.Matrix4();
 const params=new URLSearchParams(location.search);
 
 // ---------- arm poses (G1 joint convention, indices 15..28) ----------
-const ARM_CARRY   = [0.55, 0.05, 0.15, 0.95, 0, 0, 0,   0.35,-0.15, 0.20, 0.85, 0, 0, 0];
-const ARM_PRESENT = [0.60,-0.25, 0.10, 1.15, 0, 0, 0,   0.60, 0.25, 0.10, 1.15, 0, 0, 0];
+const ARM_CARRY   = [0.20, 0.20, 0.00, 0.60, 0, 0, 0,   0.06,-0.67, 0.57, 0.50, 0, 0, 0];
+const ARM_PRESENT = [-1.10, 0.68,-0.69,-0.05, 0, 0, 0,  -0.28,-0.11, 0.50, 0.50, 0, 0, 0];
 
 // ---------- procedural textures ----------
 function makeTexture(draw,w=512,h=512){
@@ -335,40 +335,43 @@ function makeTexture(draw,w=512,h=512){
 }
 const paveTex=makeTexture((g,w,h)=>{
   g.fillStyle='#8d8a84';g.fillRect(0,0,w,h);
-  const bh=42,bw=118;
+  const bh=30,bw=84;
   for(let row=0;row<h/bh;row++){const off=(row%2)*bw/2;
     for(let col=-1;col<w/bw+1;col++){const v=(rng()*16-8)|0;
-      g.fillStyle=`rgb(${150+v},${146+v},${138+v})`;g.fillRect(col*bw+off+2,row*bh+2,bw-4,bh-4);}}
+      g.fillStyle=`rgb(${158+v},${154+v},${146+v})`;g.fillRect(col*bw+off+1,row*bh+1,bw-2,bh-2);}}
   g.strokeStyle='#6f6c66';g.lineWidth=3;
   for(let row=0;row<=h/bh;row++){g.beginPath();g.moveTo(0,row*bh);g.lineTo(w,row*bh);g.stroke();}
 });
-paveTex.repeat.set(46,46);
+paveTex.repeat.set(60,60);
 const asphaltTex=makeTexture((g,w,h)=>{
-  g.fillStyle='#3c3f44';g.fillRect(0,0,w,h);
-  for(let i=0;i<4000;i++){g.fillStyle=`rgba(255,255,255,${rng()*0.05})`;g.fillRect(rng()*w,rng()*h,2,2);}
-  g.fillStyle='#d8d8d2';g.fillRect(0,h/2-4,w,8); // centre dashed handled by repeat offset illusion
+  g.fillStyle='#43464b';g.fillRect(0,0,w,h);
+  for(let i=0;i<5000;i++){g.fillStyle=`rgba(255,255,255,${rng()*0.045})`;g.fillRect(rng()*w,rng()*h,2,2);}
+  for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${rng()*0.07})`;g.fillRect(rng()*w,rng()*h,2,2);}
 });
 asphaltTex.repeat.set(30,1);
 const laneTex=makeTexture((g,w,h)=>{
-  g.fillStyle='#7a4a3a';g.fillRect(0,0,w,h);
-  for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${rng()*0.08})`;g.fillRect(rng()*w,rng()*h,3,3);}
-  g.fillStyle='#e8e4da';g.fillRect(0,4,w,7);g.fillRect(0,h-11,w,7);
+  // parade roadway: asphalt with edge lines and dashed lane dividers
+  g.fillStyle='#4a4d52';g.fillRect(0,0,w,h);
+  for(let i=0;i<3500;i++){g.fillStyle=`rgba(255,255,255,${rng()*0.04})`;g.fillRect(rng()*w,rng()*h,2,2);}
+  g.fillStyle='#e8e6de';g.fillRect(0,5,w,6);g.fillRect(0,h-11,w,6);
+  g.fillStyle='rgba(232,230,222,0.7)';
+  for(const fy of [0.28,0.5,0.72]) g.fillRect(0,h*fy-2,w*0.5,4);
 },512,256);
-laneTex.repeat.set(24,1);
+laneTex.repeat.set(40,1);
 const redWallTex=makeTexture((g,w,h)=>{
-  g.fillStyle='#9e2b20';g.fillRect(0,0,w,h);
-  for(let row=0;row<h/36;row++)for(let col=0;col<w/90;col++){
-    const v=(rng()*14-7)|0;g.fillStyle=`rgb(${162+v},${48+v},${36+v})`;
-    g.fillRect(col*90+2,row*36+2,86,32);}
-  g.strokeStyle='rgba(90,20,14,0.55)';g.lineWidth=2;
-  for(let row=0;row<=h/36;row++){g.beginPath();g.moveTo(0,row*36);g.lineTo(w,row*36);g.stroke();}
+  g.fillStyle='#8c2a20';g.fillRect(0,0,w,h);
+  for(let row=0;row<h/24;row++)for(let col=0;col<w/62;col++){
+    const v=(rng()*12-6)|0;g.fillStyle=`rgb(${150+v},${52+v},${40+v})`;
+    g.fillRect(col*62+1,row*24+1,60,22);}
+  g.strokeStyle='rgba(96,30,22,0.5)';g.lineWidth=1.5;
+  for(let row=0;row<=h/24;row++){g.beginPath();g.moveTo(0,row*24);g.lineTo(w,row*24);g.stroke();}
 });
-redWallTex.repeat.set(11,3);
+redWallTex.repeat.set(16,4);
 const roofTex=makeTexture((g,w,h)=>{
-  g.fillStyle='#c9962e';g.fillRect(0,0,w,h);
-  for(let x=0;x<w;x+=22){g.fillStyle=(x/22)%2?'rgba(255,230,160,0.16)':'rgba(120,70,10,0.18)';g.fillRect(x,0,11,h);}
-  g.fillStyle='rgba(110,65,10,0.35)';
-  for(let y=0;y<h;y+=52)g.fillRect(0,y,w,4);
+  g.fillStyle='#bb8a38';g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=16){g.fillStyle=(x/16)%2?'rgba(255,230,165,0.20)':'rgba(100,58,8,0.24)';g.fillRect(x,0,8,h);}
+  g.fillStyle='rgba(100,58,8,0.28)';
+  for(let y=0;y<h;y+=40)g.fillRect(0,y,w,3);
 });
 roofTex.repeat.set(12,3);
 function textPlateTexture(lines,{w=1024,h=256,bg='#a52a1e',fg='#f4c95d',font='200px "STKaiti","KaiTi","PingFang SC",serif'}={}){
@@ -380,14 +383,22 @@ function textPlateTexture(lines,{w=1024,h=256,bg='#a52a1e',fg='#f4c95d',font='20
 }
 const plaqueTex=textPlateTexture(['天安门'],{w:1024,h:300,bg:'#1e3a66',fg:'#f0c94e',font:'230px "STKaiti","KaiTi","PingFang SC",serif'});
 const standBannerTex=textPlateTexture(['热烈祝贺机器人方阵表演'],{w:2048,h:300,font:'170px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif'});
-const monumentTex=textPlateTexture(['人民英雄','永垂不朽'],{w:512,h:640,bg:'#5a5e57',fg:'#e8c05a',font:'120px "STKaiti","KaiTi","PingFang SC",serif'});
+const monumentTex=makeTexture((g,W,H)=>{
+  g.fillStyle='#8f8b83';g.fillRect(0,0,W,H);
+  g.strokeStyle='#6e6a62';g.lineWidth=6;g.strokeRect(14,14,W-28,H-28);
+  g.fillStyle='#d9a83f';g.font='bold 118px "STKaiti","KaiTi","PingFang SC",serif';
+  g.textAlign='center';g.textBaseline='middle';
+  [...'人民英雄永垂不朽'].forEach((ch,i)=>g.fillText(ch,W/2,H*(0.085+i*0.118)));
+},256,1024);
+monumentTex.repeat.set(1,1);
 const flagTex=makeTexture((g,w,h)=>{
   g.fillStyle='#c8102e';g.fillRect(0,0,w,h);
   const star=(cx,cy,r,rot)=>{g.fillStyle='#ffd83d';g.beginPath();
     for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr=i%2?r*0.42:r;const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?g.lineTo(x,y):g.moveTo(x,y);}
     g.closePath();g.fill();};
-  star(w*0.14,h*0.3,w*0.075,-Math.PI/2);
-  [[0.26,0.13],[0.33,0.24],[0.33,0.4],[0.26,0.5]].forEach(([fx,fy],i)=>star(w*fx,h*fy,w*0.032,-Math.PI/2+i*0.5));
+  star(w*0.15,h*0.25,w*0.09,-Math.PI/2);
+  [[0.30,0.10],[0.36,0.20],[0.36,0.35],[0.30,0.45]].forEach(([fx,fy])=>{
+    star(w*fx,h*fy,w*0.03,Math.atan2(h*0.25-h*fy,w*0.15-w*fx)+Math.PI/2);});
 },512,340);
 flagTex.repeat.set(1,1);
 
@@ -397,18 +408,18 @@ const MAT={
   asphalt:new THREE.MeshStandardMaterial({map:asphaltTex,roughness:0.95}),
   lane:new THREE.MeshStandardMaterial({map:laneTex,roughness:0.9}),
   redWall:new THREE.MeshStandardMaterial({map:redWallTex,roughness:0.85}),
-  redPlain:new THREE.MeshStandardMaterial({color:0xa52a1e,roughness:0.75}),
-  roof:new THREE.MeshStandardMaterial({map:roofTex,roughness:0.6,metalness:0.15}),
-  gold:new THREE.MeshStandardMaterial({color:0xd9a83f,roughness:0.45,metalness:0.35}),
-  white:new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:0.85}),
+  redPlain:new THREE.MeshStandardMaterial({color:0x9c2b1f,roughness:0.78}),
+  roof:new THREE.MeshStandardMaterial({map:roofTex,roughness:0.62,metalness:0.08}),
+  gold:new THREE.MeshStandardMaterial({color:0xc79a3d,roughness:0.5,metalness:0.25}),
+  white:new THREE.MeshStandardMaterial({color:0xded9cf,roughness:0.88}),
   stone:new THREE.MeshStandardMaterial({color:0x9a958a,roughness:0.95}),
   granite:new THREE.MeshStandardMaterial({color:0xb8b4ac,roughness:0.9}),
   dark:new THREE.MeshStandardMaterial({color:0x22242a,roughness:0.9}),
   window:new THREE.MeshStandardMaterial({color:0x2c3e50,roughness:0.25,metalness:0.3}),
-  green:new THREE.MeshStandardMaterial({color:0x3f6d33,roughness:1}),
+  green:new THREE.MeshStandardMaterial({color:0x3a6130,roughness:1}),
   trunk:new THREE.MeshStandardMaterial({color:0x6b4c32,roughness:1}),
   lantern:new THREE.MeshStandardMaterial({color:0xd42a20,roughness:0.55,emissive:0x550a04}),
-  eave:new THREE.MeshStandardMaterial({color:0x6e2418,roughness:0.9}),
+  eave:new THREE.MeshStandardMaterial({color:0x3a3f36,roughness:0.92}),
 };
 function box(parent,mat,w,h,d,x,y,z,ry=0){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
@@ -444,10 +455,10 @@ function initThree(){
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
+  renderer.toneMappingExposure=1.04;
   app.appendChild(renderer.domElement);
   scene=new THREE.Scene();
-  scene.fog=new THREE.Fog(0xc3d5de,95,340);
+  scene.fog=new THREE.Fog(0xc7d6df,130,420);
   const sky=new THREE.Mesh(new THREE.SphereGeometry(420,24,12),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,fog:false,
     uniforms:{top:{value:new THREE.Color(0x5f9fd0)},mid:{value:new THREE.Color(0xa9c9dc)},bot:{value:new THREE.Color(0xe6e2d2)}},
@@ -455,21 +466,21 @@ function initThree(){
     fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 bot; varying vec3 vP; void main(){float h=normalize(vP).y; vec3 c=h>0.12?mix(mid,top,smoothstep(0.12,0.65,h)):mix(bot,mid,smoothstep(-0.08,0.12,h)); gl_FragColor=vec4(c,1.0);}'
   }));
   scene.add(sky);
-  scene.add(new THREE.HemisphereLight(0xbdd8f2,0x8a7a5c,0.85));
-  sun=new THREE.DirectionalLight(0xffdfae,3.1);
+  scene.add(new THREE.HemisphereLight(0xc4dcf2,0x8a7a5c,0.95));
+  sun=new THREE.DirectionalLight(0xffe3b8,2.7);
   sun.position.set(55,42,28);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
-  sun.shadow.camera.left=-58;sun.shadow.camera.right=58;
-  sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
+  sun.shadow.camera.left=-72;sun.shadow.camera.right=72;
+  sun.shadow.camera.top=58;sun.shadow.camera.bottom=-58;
   sun.shadow.camera.near=10;sun.shadow.camera.far=200;
   sun.shadow.bias=-0.0006;
   scene.add(sun);scene.add(sun.target);
   camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,900);
-  camera.position.set(26,12,34);
+  camera.position.set(43,16,35);
   controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true;controls.dampingFactor=0.08;
   controls.maxPolarAngle=Math.PI*0.495;controls.minDistance=2;controls.maxDistance=180;
-  controls.target.set(-4,3,-2);
+  controls.target.set(-11,3,-10);
   buildGround();
   buildTiananmen();
   buildMonumentAndFlag();
@@ -486,20 +497,24 @@ function initThree(){
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   });
 }
+
 function buildGround(){
-  const g=new THREE.Mesh(new THREE.PlaneGeometry(320,320),MAT.pave);
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(340,340),MAT.pave);
   g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
-  const ave=new THREE.Mesh(new THREE.PlaneGeometry(200,17),MAT.asphalt);
+  // Chang'an Avenue asphalt + parade roadway with lane markings
+  const ave=new THREE.Mesh(new THREE.PlaneGeometry(230,17),MAT.asphalt);
   ave.rotation.x=-Math.PI/2;ave.position.set(0,0.02,0);ave.receiveShadow=true;scene.add(ave);
-  const lane=new THREE.Mesh(new THREE.PlaneGeometry(150,9.5),MAT.lane);
+  const lane=new THREE.Mesh(new THREE.PlaneGeometry(230,13),MAT.lane);
   lane.rotation.x=-Math.PI/2;lane.position.set(0,0.045,0);lane.receiveShadow=true;scene.add(lane);
+  // sidewalks with curbs both sides of the avenue
   for(const sd of [1,-1]){
-    box(scene,MAT.stone,190,0.35,3.2,0,0.17,sd*10.2);
+    box(scene,MAT.stone,230,0.18,3.8,0,0.09,sd*10.4);
+    box(scene,MAT.granite,230,0.22,0.35,0,0.11,sd*8.65);
   }
 }
 const roofTex2=roofTex.clone();roofTex2.repeat.set(1,1);roofTex2.needsUpdate=true;
-const MAT_ROOF2=new THREE.MeshStandardMaterial({map:roofTex2,roughness:0.55,metalness:0.18,side:THREE.DoubleSide});
-const MAT_RIDGE=new THREE.MeshStandardMaterial({color:0xb8862e,roughness:0.5,metalness:0.25});
+const MAT_ROOF2=new THREE.MeshStandardMaterial({map:roofTex2,roughness:0.58,metalness:0.1,side:THREE.DoubleSide});
+const MAT_RIDGE=new THREE.MeshStandardMaterial({color:0xb8862e,roughness:0.52,metalness:0.2});
 const tileEndMats=[];
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function tubeBetween(parent,p1,p2,r,mat){
@@ -535,11 +550,12 @@ function slopeGeo(A,B,C,D,segU,segV,sag,upturn){
   g.setIndex(idx);g.computeVertexNormals();
   return g;
 }
+
 function hipRoof(parent,w,d,h,x,y,z){
   const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
-  const R=Math.max(w-d,w*0.32);
+  const R=Math.max(w-d,w*0.34);
   const hw=w/2,hd=d/2,hr=R/2;
-  const sag=h*0.045,up=0.55;
+  const sag=h*0.04,up=0.42;
   const slopes=[
     [V3(-hw,0,hd),V3(hw,0,hd),V3(hr,h,0),V3(-hr,h,0)],
     [V3(hw,0,-hd),V3(-hw,0,-hd),V3(-hr,h,0),V3(hr,h,0)],
@@ -547,21 +563,26 @@ function hipRoof(parent,w,d,h,x,y,z){
     [V3(hw,0,hd),V3(hw,0,-hd),V3(hr,h,0),V3(hr,h,0)],
   ];
   for(const [A,B,C,D] of slopes){
-    const m=new THREE.Mesh(slopeGeo(A,B,C,D,14,5,sag,up),MAT_ROOF2);
+    const m=new THREE.Mesh(slopeGeo(A,B,C,D,16,6,sag,up),MAT_ROOF2);
     m.castShadow=true;m.receiveShadow=true;g.add(m);
   }
-  box(g,MAT.eave,w+0.5,0.3,d+0.5,0,-0.12,0);
-  // main ridge beam with upturned ends
-  box(g,MAT_RIDGE,R+1.1,0.4,0.55,0,h+0.14,0);
+  // eave soffit slab (dark green underside, tucked under the tile edge)
+  box(g,MAT.eave,w-0.9,0.15,d-0.9,0,-0.13,0);
+  // main ridge with upturned end ornaments (zhengwen)
+  box(g,MAT_RIDGE,R+0.9,0.42,0.6,0,h+0.16,0);
   for(const sd of [1,-1]){
-    const end=box(g,MAT_RIDGE,1.15,0.34,0.5,sd*(R/2+0.62),h+0.44,0);
-    end.rotation.z=sd*-0.55;
+    const end=box(g,MAT_RIDGE,0.55,1.05,0.62,sd*(R/2+0.42),h+0.55,0);
+    end.rotation.z=sd*-0.38;
+    const tip=box(g,MAT_RIDGE,0.34,0.6,0.5,sd*(R/2+0.78),h+0.98,0);
+    tip.rotation.z=sd*-0.7;
   }
-  // hip ridges + upturned eave tips
+  // hip ridges running down to the eave corners, small beast at each corner
   for(const sx of [1,-1])for(const sz of [1,-1]){
-    const corner=V3(sx*hw,0.14,sz*hd);
-    tubeBetween(g,corner,V3(sx*hr,h+0.05,0),0.15,MAT_RIDGE);
-    tubeBetween(g,corner,V3(sx*(hw+0.55),0.8,sz*(hd+0.55)),0.115,MAT_RIDGE);
+    const corner=V3(sx*(hw-0.12),0.30,sz*(hd-0.12));
+    tubeBetween(g,corner,V3(sx*hr,h+0.02,0),0.13,MAT_RIDGE);
+    const beast=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.5,6),MAT_RIDGE);
+    beast.position.set(sx*(hw-0.05),0.55,sz*(hd-0.05));
+    beast.rotation.z=sx*-0.35;beast.castShadow=true;g.add(beast);
   }
   // eave tile ends (instanced later in flushTileEnds; parent coords assumed at origin)
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
@@ -570,7 +591,7 @@ function hipRoof(parent,w,d,h,x,y,z){
     e.set(Math.PI/2,0,yaw);q.setFromEuler(e);
     for(let i=0;i<=n;i++){
       const t=i/n;
-      v.set(x+lerp(x1,x2,t),y-0.04,z+lerp(z1,z2,t));
+      v.set(x+lerp(x1,x2,t),y-0.05,z+lerp(z1,z2,t));
       m4.compose(v,q,one);tileEndMats.push(m4.clone());
     }
   };
@@ -596,388 +617,728 @@ function meshAt(parent,geo,mat,x,y,z){
   const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
   m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
+
 function hall(parent,w,d,baseY,cz){
-  // one tower hall: red columns front/back with capitals & bases, lattice windows
+  // one tower hall: red columns, recessed lattice windows, painted beam band
+  if(!hall._tex){
+    const lattice=makeTexture((g,W,H)=>{
+      const grad=g.createLinearGradient(0,0,0,H);
+      grad.addColorStop(0,'#6b4c36');grad.addColorStop(0.5,'#8a6242');grad.addColorStop(1,'#54382a');
+      g.fillStyle=grad;g.fillRect(0,0,W,H);
+      g.strokeStyle='#7e2a1e';g.lineWidth=7;
+      for(let x=0;x<=W;x+=42){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+      for(let y=0;y<=H;y+=42){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+      g.strokeStyle='rgba(240,201,78,0.5)';g.lineWidth=2;
+      for(let x=21;x<=W;x+=42){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+    },256,256);
+    lattice.repeat.set(1,1);
+    const caihua=makeTexture((g,W,H)=>{
+      g.fillStyle='#274b63';g.fillRect(0,0,W,H);
+      for(let x=0;x<W;x+=128){
+        g.fillStyle='#2e6b5e';g.fillRect(x+8,10,112,H-20);
+        g.strokeStyle='#e8c05a';g.lineWidth=4;g.strokeRect(x+8,10,112,H-20);
+        g.fillStyle='#c8402e';g.beginPath();g.arc(x+64,H/2,26,0,7);g.fill();
+        g.fillStyle='#e8c05a';g.beginPath();g.arc(x+64,H/2,13,0,7);g.fill();
+        g.fillStyle='#7fb3c8';
+        for(const dx of [22,106]){g.beginPath();g.arc(x+dx,H/2,10,0,7);g.fill();}
+      }
+    },512,96);
+    caihua.repeat.set(6,1);
+    hall._tex={lattice,caihua};
+  }
   const colH=3.4;
   box(parent,MAT.redPlain,w,0.7,d,0,baseY+0.35,cz);
+  // dark interior core so gaps between windows read as depth, not hollow shell
+  box(parent,new THREE.MeshStandardMaterial({color:0x4a1f18,roughness:0.95}),w-1.6,colH,d-2.2,0,baseY+0.7+colH/2,cz);
+  const colGeo=new THREE.CylinderGeometry(0.20,0.22,colH,12);
+  const capGeo=new THREE.BoxGeometry(0.52,0.20,0.52);
+  const cbaseGeo=new THREE.CylinderGeometry(0.30,0.34,0.26,12);
   for(const sgn of [1,-1]){
-    const zz=cz+sgn*(d/2-0.35);
-    // stone plinth strip the columns stand on
-    box(parent,MAT.stone,w-0.8,0.32,0.55,0,baseY+0.86,zz);
-    const n=Math.max(5,Math.round(w/2.6));
-    for(let i=0;i<n;i++){
-      const x=-w/2+1.4+i*(w-2.8)/(n-1);
-      meshAt(parent,GEO_COL,MAT.redPlain,x,baseY+0.7+0.32+colH/2-0.32+0.32,zz);
-      meshAt(parent,GEO_CAP,MAT.gold,x,baseY+0.7+colH+0.05,zz);
-      meshAt(parent,GEO_CBASE,MAT.stone,x,baseY+0.7+0.16,zz);
+    const zz=cz+sgn*(d/2-0.45);
+    box(parent,MAT.stone,w-0.6,0.30,0.7,0,baseY+0.82,zz);
+    const n=Math.max(6,Math.round(w/2.5));
+    const xs=[];
+    for(let i=0;i<n;i++) xs.push(-w/2+1.3+i*(w-2.6)/(n-1));
+    for(const x of xs){
+      meshAt(parent,colGeo,MAT.redPlain,x,baseY+0.97+colH/2,zz);
+      meshAt(parent,capGeo,MAT.gold,x,baseY+0.97+colH+0.08,zz);
+      meshAt(parent,cbaseGeo,MAT.stone,x,baseY+0.97+0.10,zz);
     }
-    // white spandrel band + gold trim strip under it
-    box(parent,MAT.white,w-1.5,1.1,0.18,0,baseY+0.7+colH-0.55,zz);
-    box(parent,MAT.gold,w-1.5,0.13,0.24,0,baseY+0.7+colH-1.16,zz);
-    // lattice windows: white frame, dark pane, mullions
-    const nw=Math.max(4,Math.round(w/4));
-    for(let i=0;i<nw;i++){
-      const x=-w/2+2.4+i*(w-4.8)/(nw-1);
-      const wz=zz+sgn*0.13;
-      meshAt(parent,GEO_WIN_F,MAT.white,x,baseY+0.7+1.8,wz);
-      meshAt(parent,GEO_WIN_P,MAT.window,x,baseY+0.7+1.8,wz+sgn*0.03);
-      meshAt(parent,GEO_WIN_MV,MAT.white,x-0.2,baseY+0.7+1.8,wz+sgn*0.1);
-      meshAt(parent,GEO_WIN_MV,MAT.white,x+0.2,baseY+0.7+1.8,wz+sgn*0.1);
-      meshAt(parent,GEO_WIN_MH,MAT.white,x,baseY+0.7+1.8,wz+sgn*0.1);
+    // lattice window panels between columns, recessed behind the colonnade
+    const winMat=new THREE.MeshStandardMaterial({map:hall._tex.lattice,roughness:0.7});
+    for(let i=0;i<n-1;i++){
+      const x0=xs[i],x1=xs[i+1],bw=x1-x0-0.42;
+      const win=new THREE.Mesh(new THREE.PlaneGeometry(bw,2.35),winMat);
+      win.position.set((x0+x1)/2,baseY+0.97+1.42,zz-sgn*0.34);
+      if(sgn<0)win.rotation.y=Math.PI;
+      parent.add(win);
+      box(parent,MAT.redPlain,bw+0.1,0.16,0.14,(x0+x1)/2,baseY+0.97+2.68,zz-sgn*0.30);
+      box(parent,MAT.redPlain,bw+0.1,0.34,0.14,(x0+x1)/2,baseY+0.97+0.10,zz-sgn*0.30);
     }
+    // painted beam band (caihua) under the eave
+    const band=new THREE.Mesh(new THREE.PlaneGeometry(w-1.2,0.62),
+      new THREE.MeshStandardMaterial({map:hall._tex.caihua,roughness:0.8}));
+    band.position.set(0,baseY+0.97+colH-0.18,zz+sgn*0.16);
+    if(sgn<0)band.rotation.y=Math.PI;
+    parent.add(band);
+    box(parent,MAT.redPlain,w-1.0,0.20,0.34,0,baseY+0.97+colH+0.24,zz);
   }
-  box(parent,MAT.redPlain,w-1.2,colH,0.3,0,baseY+0.7+colH/2,cz+d/2-1.1);
-  box(parent,MAT.redPlain,w-1.2,colH,0.3,0,baseY+0.7+colH/2,cz-d/2+1.1);
-  return baseY+0.7+colH;
+  // end walls with a lattice window each
+  for(const sgn of [1,-1]){
+    box(parent,MAT.redPlain,0.3,colH,d-1.4,sgn*(w/2-0.5),baseY+0.7+colH/2,cz);
+    const win=new THREE.Mesh(new THREE.PlaneGeometry(d-3.2,2.1),
+      new THREE.MeshStandardMaterial({map:hall._tex.lattice,roughness:0.7}));
+    win.position.set(sgn*(w/2-0.32),baseY+0.97+1.42,cz);
+    win.rotation.y=sgn*Math.PI/2;
+    parent.add(win);
+  }
+  return baseY+0.97+colH+0.34;
+}
+
+function buildHuabiao(parent,x,z){
+  // white marble huabiao: xumizuo base, pillar, cloud plate, dew disc, crouching beast
+  const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+  const marble=new THREE.MeshStandardMaterial({color:0xd8d3c8,roughness:0.82});
+  box(g,marble,2.5,0.55,2.5,0,0.27,0);
+  box(g,marble,2.0,0.5,2.0,0,0.78,0);
+  box(g,marble,2.25,0.32,2.25,0,1.18,0);
+  box(g,marble,1.55,0.55,1.55,0,1.6,0);
+  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.50,7.4,8),marble);
+  pillar.position.y=1.85+3.7;pillar.castShadow=true;pillar.receiveShadow=true;g.add(pillar);
+  // cloud plate (yunban) piercing the pillar near the top, facing the square
+  const plate=box(g,marble,2.9,0.5,0.16,0,7.9,0);
+  plate.rotation.z=0.02;
+  for(const sd of [1,-1]){
+    const scroll=new THREE.Mesh(new THREE.TorusGeometry(0.21,0.085,8,16),marble);
+    scroll.position.set(sd*1.32,7.9,0);scroll.castShadow=true;g.add(scroll);
+  }
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.64,0.52,0.22,16),marble);
+  disc.position.y=9.32;disc.castShadow=true;g.add(disc);
+  const beast=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),marble);
+  beast.scale.set(1.45,0.75,0.8);beast.position.y=9.72;beast.castShadow=true;g.add(beast);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.26,10,8),marble);
+  head.position.set(0.42,10.02,0);head.castShadow=true;g.add(head);
+  return g;
 }
 function buildTiananmen(){
   const G=new THREE.Group();scene.add(G);
   const terrW=64,terrD=16,terrH=11,terrZ=-34;
-  // terrace body
-  box(G,MAT.redWall,terrW,terrH,terrD,0,terrH/2,terrZ);
-  // sloped base skirt (visual batter)
-  box(G,MAT.redWall,terrW+2.4,1.6,terrD+2.4,0,0.8,terrZ);
-  // arches on front face (+z side)
-  const frontZ=terrZ+terrD/2+0.06;
+  const frontZ=terrZ+terrD/2; // -26
+  // terrace body on a stone plinth, white stone cornice at the top
+  box(G,MAT.granite,terrW+1.8,0.9,terrD+1.8,0,0.45,terrZ);
+  box(G,MAT.redWall,terrW,terrH,terrD,0,terrH/2+0.4,terrZ);
+  box(G,MAT.white,terrW+0.7,0.42,terrD+0.7,0,terrH+0.55,terrZ);
+  // five arched gateways with real tunnel depth
   const archShape=(w,h)=>{
-    const s=new THREE.Shape();
-    s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.lineTo(-w/2,0);
-    return new THREE.ShapeGeometry(s,20);
+    const sh=new THREE.Shape();
+    sh.moveTo(-w/2,0);sh.lineTo(-w/2,h-w/2);sh.absarc(0,h-w/2,w/2,Math.PI,0,true);sh.lineTo(w/2,0);sh.lineTo(-w/2,0);
+    return sh;
   };
-  const archPath=(w,h,dy)=>{
+  const archHole=(w,h,dy)=>{
     const p=new THREE.Path();
     p.moveTo(-w/2,dy);p.lineTo(-w/2,h-w/2+dy);p.absarc(0,h-w/2+dy,w/2,Math.PI,0,true);p.lineTo(w/2,dy);p.lineTo(-w/2,dy);
     return p;
   };
-  [[-25,3.6,5.2],[-12.5,4.2,5.8],[0,5.2,6.6],[12.5,4.2,5.8],[25,3.6,5.2]].forEach(([ax,aw,ah])=>{
-    const dark=new THREE.Mesh(archShape(aw,ah),new THREE.MeshStandardMaterial({color:0x140b09,roughness:1}));
-    dark.position.set(ax,0.7,frontZ+0.02);G.add(dark);
-    const outer=new THREE.Shape();
-    outer.moveTo(-(aw+1.0)/2,0);outer.lineTo(-(aw+1.0)/2,ah+0.55-(aw+1.0)/2);
-    outer.absarc(0,ah+0.55-(aw+1.0)/2,(aw+1.0)/2,Math.PI,0,true);
-    outer.lineTo((aw+1.0)/2,0);outer.lineTo(-(aw+1.0)/2,0);
-    outer.holes.push(archPath(aw,ah,0.10));
-    const frame=new THREE.Mesh(new THREE.ShapeGeometry(outer,20),MAT.stone);
-    frame.position.set(ax,0.62,frontZ+0.055);frame.castShadow=true;G.add(frame);
-    box(G,MAT.stone,aw+1.6,0.35,1.0,ax,0.32,frontZ+0.35);
+  const tunnelMat=new THREE.MeshStandardMaterial({color:0x5a2e24,roughness:0.98,side:THREE.DoubleSide});
+  const tunnelBackMat=new THREE.MeshStandardMaterial({color:0x1c100c,roughness:1});
+  [[-25,3.6,4.6],[-12.5,4.2,5.1],[0,5.2,5.7],[12.5,4.2,5.1],[25,3.6,4.6]].forEach(([ax,aw,ah])=>{
+    const baseY=0.85;
+    // stone arch frame ring, slightly proud of the wall
+    const frameShape=archShape(aw+1.0,ah+0.55);
+    frameShape.holes.push(archHole(aw,ah,0.08));
+    const frame=new THREE.Mesh(new THREE.ExtrudeGeometry(frameShape,{depth:0.5,bevelEnabled:false,curveSegments:20}),MAT.stone);
+    frame.position.set(ax,baseY-0.08,frontZ-0.18);frame.castShadow=true;frame.receiveShadow=true;G.add(frame);
+    // tunnel tube going back into the terrace
+    const tubeShape=archShape(aw+0.04,ah+0.04);
+    tubeShape.holes.push(archHole(aw-0.72,ah-0.4,0.02));
+    const tube=new THREE.Mesh(new THREE.ExtrudeGeometry(tubeShape,{depth:5.2,bevelEnabled:false,curveSegments:20}),tunnelMat);
+    tube.position.set(ax,baseY,frontZ-5.2);G.add(tube);
+    const back=new THREE.Mesh(new THREE.ShapeGeometry(archShape(aw-0.6,ah-0.35),20),tunnelBackMat);
+    back.position.set(ax,baseY,frontZ-5.1);G.add(back);
+    box(G,MAT.stone,aw-0.4,0.14,5.4,ax,baseY+0.02,frontZ-2.5);
+    // stone steps up to the gateway
+    box(G,MAT.stone,aw+1.7,0.28,1.1,ax,0.55,frontZ+0.75);
+    box(G,MAT.stone,aw+2.1,0.26,1.5,ax,0.28,frontZ+1.15);
   });
-  // terrace top stone floor
-  const terrFloor=new THREE.Mesh(new THREE.PlaneGeometry(terrW-1,terrD-1),MAT.stone);
-  terrFloor.rotation.x=-Math.PI/2;terrFloor.position.set(0,terrH+0.03,terrZ);terrFloor.receiveShadow=true;G.add(terrFloor);
-  // front balustrade: bottom rail + baluster posts + top rail
-  const balZ=terrZ+terrD/2-0.4;
-  box(G,MAT.white,terrW-2,0.22,0.5,0,terrH+0.14,balZ);
-  box(G,MAT.white,terrW-2,0.2,0.74,0,terrH+0.74,balZ);
-  {
-    const postGeo=new THREE.BoxGeometry(0.17,0.52,0.17);
-    const nPost=Math.floor((terrW-3)/0.95);
-    const posts=new THREE.InstancedMesh(postGeo,MAT.white,nPost);
-    const m4=new THREE.Matrix4();
-    for(let i=0;i<nPost;i++){
-      m4.makeTranslation(-(terrW-3)/2+i*0.95,terrH+0.44,balZ);
-      posts.setMatrixAt(i,m4);
-    }
-    posts.castShadow=true;G.add(posts);
-  }
-  for(const sd of [1,-1]) box(G,MAT.white,0.5,0.55,terrD-2,sd*(terrW/2-0.4),terrH+0.28,terrZ);
-  // tower: lower hall + eave + upper hall + roof
-  const TW=44,TD=12;
-  const y1=hall(G,TW,TD,terrH+0.4,terrZ);
-  hipRoof(G,TW+2,TD+2.4,5.0,0,y1+0.05,terrZ);
-  const y2=hall(G,TW-13,TD-2.5,y1+4.7,terrZ);
-  // plaque on upper hall front
-  box(G,MAT.gold,9.5,2.6,0.18,0,y2-1.35,terrZ+(TD-2.5)/2+0.28);
-  const plq=new THREE.Mesh(new THREE.PlaneGeometry(9,2.1),new THREE.MeshStandardMaterial({map:plaqueTex,roughness:0.5}));
-  plq.position.set(0,y2-1.35,terrZ+(TD-2.5)/2+0.42);plq.castShadow=true;G.add(plq);
-  hipRoof(G,TW-8,TD+1.4,5.2,0,y2+0.05,terrZ);
-  flushTileEnds(G);
-  const topY=y2+5.2;
-  // finial at the main ridge centre
-  cyl(G,MAT.gold,0.16,0.22,1.3,0,topY+0.8,terrZ,10);
-  const fin=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),MAT.gold);
-  fin.position.set(0,topY+1.6,terrZ);fin.castShadow=true;G.add(fin);
-  // hanging lanterns under lower eave front
-  for(const lx of [-16,0,16]){
-    cyl(G,MAT.dark,0.05,0.05,0.9,lx,y1+2.9,terrZ+TD/2+2.2,6);
-    const lan=new THREE.Mesh(new THREE.SphereGeometry(0.62,14,12),MAT.lantern);
-    lan.scale.y=1.25;lan.position.set(lx,y1+2.0,terrZ+TD/2+2.2);lan.castShadow=true;G.add(lan);
-    cyl(G,MAT.gold,0.2,0.2,0.16,lx,y1+2.66,terrZ+TD/2+2.2,10);
-    cyl(G,MAT.gold,0.16,0.03,0.55,lx,y1+0.98,terrZ+TD/2+2.2,10);
-  }
-  // vertical red banners on terrace front sides
-  for(const sd of [1,-1]){
-    const ban=box(G,new THREE.MeshStandardMaterial({color:0xc02020,roughness:0.8}),1.7,8.5,0.14,sd*29.5,terrH-3.4,frontZ+0.12);
-    box(G,MAT.gold,1.7,0.28,0.16,sd*29.5,terrH+0.75,frontZ+0.12);
-  }
-  // vertical banners hanging from the lower eave (front face)
-  const bannerTex=(txt)=>makeTexture((g,w,h)=>{
-    g.fillStyle='#b81f16';g.fillRect(0,0,w,h);
-    g.strokeStyle='#f0c94e';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);
-    g.fillStyle='#f0c94e';g.font='bold 118px "STKaiti","KaiTi","PingFang SC",serif';
+  // slogan banners on the terrace front wall, flanking the central arch
+  const bannerTex=(txt)=>makeTexture((g,W,H)=>{
+    g.fillStyle='#b81f16';g.fillRect(0,0,W,H);
+    g.strokeStyle='#f0c94e';g.lineWidth=8;g.strokeRect(12,12,W-24,H-24);
+    g.fillStyle='#f0c94e';g.font='bold 132px "STKaiti","KaiTi","PingFang SC",serif';
     g.textAlign='center';g.textBaseline='middle';
-    [...txt].forEach((ch,i)=>g.fillText(ch,w/2,h*(0.09+i*0.115)));
-  },256,1536);
+    [...txt].forEach((ch,i)=>g.fillText(ch,W/2,H*(0.075+i*0.122)));
+  },256,1408);
   for(const [sd,txt] of [[-1,'中华人民共和国万岁'],[1,'世界人民大团结万岁']]){
-    const ban=new THREE.Mesh(new THREE.PlaneGeometry(1.9,9.5),new THREE.MeshStandardMaterial({map:bannerTex(txt),roughness:0.8,side:THREE.DoubleSide}));
-    ban.position.set(sd*12.5,y1-2.6,terrZ+TD/2+1.35);ban.castShadow=true;G.add(ban);
+    const ban=new THREE.Mesh(new THREE.PlaneGeometry(1.85,8.6),
+      new THREE.MeshStandardMaterial({map:bannerTex(txt),roughness:0.82}));
+    ban.position.set(sd*6.9,terrH-4.05,frontZ+0.16);ban.castShadow=true;G.add(ban);
+    box(G,MAT.gold,1.95,0.22,0.14,sd*6.9,terrH+0.32,frontZ+0.16);
   }
-  // centre emblem panel on terrace front wall (above central arch)
-  const emblemTex=makeTexture((g,w,h)=>{
-    g.fillStyle='#8f1d12';g.fillRect(0,0,w,h);
-    g.strokeStyle='#e8c05a';g.lineWidth=12;g.strokeRect(16,16,w-32,h-32);
-    g.strokeStyle='#e8c05a';g.lineWidth=7;g.beginPath();g.arc(w/2,h/2,w*0.30,0,Math.PI*2);g.stroke();
-    g.fillStyle='#f0c94e';g.beginPath();
-    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?w*0.085:w*0.20;const x=w/2+Math.cos(a)*rr,y=h/2+Math.sin(a)*rr;i?g.lineTo(x,y):g.moveTo(x,y);}
-    g.closePath();g.fill();
-  },512,384);
-  emblemTex.repeat.set(1,1);
-  const emblem=new THREE.Mesh(new THREE.PlaneGeometry(5.6,4.2),new THREE.MeshStandardMaterial({map:emblemTex,roughness:0.6}));
-  emblem.position.set(0,terrH-1.85,terrZ+terrD/2+0.14);G.add(emblem);
-  // white balustrade around the tower base on the terrace top
-  const bw2=TW+7,bd2=TD+7;
-  box(G,MAT.white,bw2,0.5,0.4,0,terrH+0.55,terrZ+bd2/2);
-  box(G,MAT.white,bw2,0.5,0.4,0,terrH+0.55,terrZ-bd2/2);
-  box(G,MAT.white,0.4,0.5,bd2,-bw2/2,terrH+0.55,terrZ);
-  box(G,MAT.white,0.4,0.5,bd2,bw2/2,terrH+0.55,terrZ);
-  // huabiao columns behind terrace
+  // terrace-top balustrade (front + sides): rails and balusters with ball heads
+  const balY=terrH+0.76;
+  const railRun=(x1,z1,x2,z2)=>{
+    const len=Math.hypot(x2-x1,z2-z1),ang=Math.atan2(z2-z1,x2-x1);
+    const grp=new THREE.Group();grp.position.set((x1+x2)/2,balY,(z1+z2)/2);grp.rotation.y=-ang;G.add(grp);
+    box(grp,MAT.white,len,0.20,0.55,0,0.10,0);
+    box(grp,MAT.white,len,0.18,0.72,0,0.78,0);
+    const n=Math.max(2,Math.floor(len/0.95));
+    const postIM=new THREE.InstancedMesh(new THREE.BoxGeometry(0.20,0.52,0.20),MAT.white,n);
+    const ballIM=new THREE.InstancedMesh(new THREE.SphereGeometry(0.15,10,8),MAT.white,n);
+    const m4=new THREE.Matrix4();
+    for(let i=0;i<n;i++){
+      const px=-len/2+0.5+i*(len-1)/Math.max(1,n-1);
+      m4.makeTranslation(px,0.44,0);postIM.setMatrixAt(i,m4);
+      m4.makeTranslation(px,0.92,0);ballIM.setMatrixAt(i,m4);
+    }
+    postIM.castShadow=true;ballIM.castShadow=true;grp.add(postIM);grp.add(ballIM);
+  };
+  railRun(-terrW/2+0.6,frontZ-0.55,terrW/2-0.6,frontZ-0.55);
+  railRun(-terrW/2+0.55,frontZ-0.6,-terrW/2+0.55,terrZ-terrD/2+0.6);
+  railRun(terrW/2-0.55,frontZ-0.6,terrW/2-0.55,terrZ-terrD/2+0.6);
+  // side ramps (madao) descending from the terrace ends
   for(const sd of [1,-1]){
-    cyl(G,MAT.white,0.5,0.62,9.5,sd*20,terrH+4.7,terrZ-11,16);
-    box(G,MAT.stone,2.2,1.1,2.2,sd*20,terrH+0.55,terrZ-11);
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10),MAT.white);
-    cap.position.set(sd*20,terrH+9.8,terrZ-11);cap.castShadow=true;G.add(cap);
-    cyl(G,MAT.white,0.06,0.3,1.1,sd*20,terrH+10.7,terrZ-11,8);
+    const ramp=box(G,MAT.redWall,13.5,0.7,8.5,sd*(terrW/2+4.2),terrH/2+0.2,terrZ);
+    ramp.rotation.z=-sd*0.86;
+    const cheek=box(G,MAT.white,13.5,0.4,0.45,sd*(terrW/2+4.2),terrH/2+0.95,terrZ+4.1);
+    cheek.rotation.z=-sd*0.86;
+    const cheek2=box(G,MAT.white,13.5,0.4,0.45,sd*(terrW/2+4.2),terrH/2+0.95,terrZ-4.1);
+    cheek2.rotation.z=-sd*0.86;
+  }
+  // tower: lower hall + roof, upper hall + roof
+  const TW=44,TD=12;
+  const y1=hall(G,TW,TD,terrH+0.76,terrZ);
+  hipRoof(G,TW+3,TD+3.2,4.6,0,y1+0.02,terrZ);
+  const y2=hall(G,TW-14,TD-3,y1+4.15,terrZ);
+  // plaque on the upper hall front
+  box(G,MAT.gold,8.1,2.25,0.16,0,y2-1.55,terrZ+(TD-3)/2+0.30);
+  const plq=new THREE.Mesh(new THREE.PlaneGeometry(7.7,1.95),
+    new THREE.MeshStandardMaterial({map:plaqueTex,roughness:0.5}));
+  plq.position.set(0,y2-1.55,terrZ+(TD-3)/2+0.40);G.add(plq);
+  hipRoof(G,TW-9,TD+1.8,4.9,0,y2+0.02,terrZ);
+  flushTileEnds(G);
+  // pair of large red lanterns under the lower eave
+  for(const lx of [-9,9]){
+    const lz=terrZ+TD/2+1.7;
+    cyl(G,MAT.dark,0.035,0.035,1.5,lx,y1+2.6,lz,6);
+    const lan=new THREE.Mesh(new THREE.SphereGeometry(0.88,18,14),MAT.lantern);
+    lan.scale.y=1.12;lan.position.set(lx,y1+0.95,lz);lan.castShadow=true;G.add(lan);
+    cyl(G,MAT.gold,0.34,0.42,0.20,lx,y1+1.95,lz,12);
+    cyl(G,MAT.gold,0.42,0.30,0.18,lx,y1+0.02,lz,12);
+    const tassel=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.75,10),
+      new THREE.MeshStandardMaterial({color:0xe8c05a,roughness:0.9}));
+    tassel.rotation.x=Math.PI;tassel.position.set(lx,y1-0.45,lz);G.add(tassel);
+  }
+  // Jinshui River channel in front of the terrace + five marble bridges
+  const riverZ=-22.7;
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(76,3.5),
+    new THREE.MeshStandardMaterial({color:0x2c565e,roughness:0.16,metalness:0.25}));
+  water.rotation.x=-Math.PI/2;water.position.set(0,0.10,riverZ);water.receiveShadow=true;G.add(water);
+  for(const sd of [1,-1]){
+    box(G,MAT.granite,76,0.42,0.55,0,0.21,riverZ+sd*1.95);
+    box(G,MAT.stone,76,0.5,0.3,0,-0.05,riverZ+sd*1.78);
+  }
+  const bridge=(bx,bw)=>{
+    const grp=new THREE.Group();grp.position.set(bx,0,riverZ);G.add(grp);
+    const prof=new THREE.Shape();
+    prof.moveTo(-2.9,0.1);prof.quadraticCurveTo(0,1.75,2.9,0.1);
+    prof.lineTo(2.9,-0.25);prof.quadraticCurveTo(0,0.95,-2.9,-0.25);prof.closePath();
+    const deckGeo=new THREE.ExtrudeGeometry(prof,{depth:bw,bevelEnabled:false,curveSegments:18});
+    const deck=new THREE.Mesh(deckGeo,MAT.granite);
+    deck.rotation.y=Math.PI/2;deck.position.x=bw/2;
+    deck.castShadow=true;deck.receiveShadow=true;grp.add(deck);
+    const arcY=(t)=>0.1+1.65*(1-Math.pow(t/2.9,2))*0.92;
+    for(const sd of [1,-1]){
+      let prev=null;
+      for(let i=0;i<=8;i++){
+        const t=-2.75+i*0.69,y=arcY(t);
+        box(grp,MAT.white,0.20,0.62,0.20,sd*(bw/2-0.12),y+0.28,t);
+        const ball=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,8),MAT.white);
+        ball.position.set(sd*(bw/2-0.12),y+0.68,t);ball.castShadow=true;grp.add(ball);
+        const pt=V3(sd*(bw/2-0.12),y+0.55,t);
+        if(prev)tubeBetween(grp,prev,pt,0.075,MAT.white);
+        prev=pt;
+      }
+    }
+  };
+  [[-25,2.7],[-12.5,3.1],[0,3.9],[12.5,3.1],[25,2.7]].forEach(([bx,bw])=>bridge(bx,bw));
+  // huabiao: front pair south of the river, back pair behind the terrace
+  for(const sd of [1,-1]){
+    buildHuabiao(G,sd*21,-19.4);
+    buildHuabiao(G,sd*21,terrZ-12);
   }
 }
+
 function buildMonumentAndFlag(){
   const G=new THREE.Group();scene.add(G);
-  const mz=46;
-  box(G,MAT.granite,15,1.3,15,0,0.65,mz);
-  box(G,MAT.granite,11.5,1.3,11.5,0,1.9,mz);
-  box(G,MAT.granite,8,1.6,8,0,3.3,mz);
-  const ob=new THREE.Mesh(new THREE.CylinderGeometry(1.35,2.7,21,4),MAT.granite);
-  ob.rotation.y=Math.PI/4;ob.position.set(0,4.1+10.5,mz);ob.castShadow=true;ob.receiveShadow=true;G.add(ob);
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(1.85,1.8,4),MAT.granite);
-  tip.rotation.y=Math.PI/4;tip.position.set(0,25.9,mz);tip.castShadow=true;G.add(tip);
-  const ins=new THREE.Mesh(new THREE.PlaneGeometry(4.6,5.8),new THREE.MeshStandardMaterial({map:monumentTex,roughness:0.6}));
-  ins.position.set(0,7.6,mz-2.05);ins.rotation.y=Math.PI;G.add(ins);
-  // flagpole + flag (west of monument, south square)
-  const fx=0,fz=26;
-  cyl(G,new THREE.MeshStandardMaterial({color:0xb8bcc2,metalness:0.6,roughness:0.35}),0.07,0.13,29,fx,14.5,fz,12);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.4,0.8,16),MAT.stone);
-  base.position.set(fx,0.4,fz);base.receiveShadow=true;G.add(base);
-  const fgeo=new THREE.PlaneGeometry(6.4,4,26,12);
+  const mz=48;
+  // stepped granite base with relief panels on the xumizuo tier
+  box(G,MAT.granite,16,1.1,16,0,0.55,mz);
+  box(G,MAT.granite,12.5,1.1,12.5,0,1.6,mz);
+  box(G,MAT.granite,9,1.9,9,0,3.05,mz);
+  const reliefTex=makeTexture((g,W,H)=>{
+    g.fillStyle='#a8a49c';g.fillRect(0,0,W,H);
+    g.strokeStyle='#7c786f';g.lineWidth=6;g.strokeRect(14,14,W-28,H-28);
+    g.fillStyle='#8f8b83';
+    for(let i=0;i<7;i++){
+      const x=50+i*62;
+      g.beginPath();g.arc(x,H*0.42,17,0,7);g.fill();
+      g.fillRect(x-15,H*0.52,30,H*0.34);
+    }
+    g.fillStyle='#98948c';g.fillRect(24,H*0.82,W-48,10);
+  },512,192);
+  reliefTex.repeat.set(1,1);
+  for(let k=0;k<4;k++){
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.5),
+      new THREE.MeshStandardMaterial({map:reliefTex,roughness:0.9}));
+    const a=k*Math.PI/2;
+    p.position.set(Math.sin(a)*4.53,3.05,mz+Math.cos(a)*4.53);
+    p.rotation.y=a;G.add(p);
+  }
+  box(G,MAT.granite,7.4,0.7,7.4,0,4.3,mz);
+  // tapered square shaft + pyramidal cap
+  const shaftH=20;
+  const ob=new THREE.Mesh(new THREE.CylinderGeometry(1.55,2.55,shaftH,4),MAT.granite);
+  ob.rotation.y=Math.PI/4;ob.position.set(0,4.65+shaftH/2,mz);
+  ob.castShadow=true;ob.receiveShadow=true;G.add(ob);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(2.05,2.0,4),MAT.granite);
+  tip.rotation.y=Math.PI/4;tip.position.set(0,4.65+shaftH+1.0,mz);tip.castShadow=true;G.add(tip);
+  // inscription fitted to the north face of the shaft, tilted with the taper
+  const ins=new THREE.Mesh(new THREE.PlaneGeometry(1.35,5.4),
+    new THREE.MeshStandardMaterial({map:monumentTex,roughness:0.65}));
+  const taper=Math.atan((2.55-1.55)/shaftH*Math.SQRT1_2); // face slope, not corner slope
+  ins.position.set(0,10.2,mz-1.62);
+  ins.lookAt(0,10.2+Math.sin(taper)*10,mz-1.62-Math.cos(taper)*10);
+  G.add(ins);
+  // flagpole on the central axis with a white marble railed platform
+  const fx=0,fz=27;
+  box(G,MAT.granite,12,0.45,12,fx,0.22,fz);
+  box(G,MAT.white,8.6,0.4,8.6,fx,0.62,fz);
+  for(const [x1,z1,x2,z2] of [[-4.1,-4.1,4.1,-4.1],[4.1,-4.1,4.1,4.1],[4.1,4.1,-4.1,4.1],[-4.1,4.1,-4.1,-4.1]]){
+    const len=Math.hypot(x2-x1,z2-z1);
+    const rail=box(G,MAT.white,len,0.14,0.3,fx+(x1+x2)/2,1.28,fz+(z1+z2)/2);
+    rail.rotation.y=-Math.atan2(z2-z1,x2-x1);
+    const n=Math.floor(len/1.05);
+    for(let i=0;i<=n;i++){
+      box(G,MAT.white,0.18,0.55,0.18,fx+x1+(x2-x1)*i/n,1.02,fz+z1+(z2-z1)*i/n);
+    }
+  }
+  const poleMat=new THREE.MeshStandardMaterial({color:0xc9ccd2,metalness:0.65,roughness:0.32});
+  cyl(G,poleMat,0.06,0.14,30,fx,15.4,fz,12);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,10),MAT.gold);
+  ball.position.set(fx,30.55,fz);G.add(ball);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.35,0.9,16),MAT.stone);
+  base.position.set(fx,1.25,fz);base.castShadow=true;G.add(base);
+  const fgeo=new THREE.PlaneGeometry(5,3.33,26,12);
   flagBase=fgeo.attributes.position.array.slice();
   flagMesh=new THREE.Mesh(fgeo,new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:0.9}));
-  flagMesh.position.set(fx+3.25,26.6,fz);flagMesh.castShadow=true;G.add(flagMesh);
-  // flagpole base platform
-  box(G,MAT.granite,11,0.5,11,fx,0.25,fz);
-  box(G,MAT.white,7.5,0.5,7.5,fx,0.72,fz);
+  flagMesh.position.set(fx+2.56,28.55,fz);flagMesh.castShadow=true;G.add(flagMesh);
 }
-function crowdRic(instBody,instHead,spots){
-  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();
-  spots.forEach((sp,i)=>{
-    const ss=0.92+rng()*0.16;s.set(ss,ss,ss);
-    e.set(0,sp.rot,0);q.setFromEuler(e);
-    v.set(sp.x,sp.y+0.48,sp.z);m4.compose(v,q,s);instBody.setMatrixAt(i,m4);
-    v.set(sp.x,sp.y+1.05,sp.z);m4.compose(v,q,s);instHead.setMatrixAt(i,m4);
-    instBody.setColorAt(i,sp.col);
-  });
-  instBody.castShadow=true;instHead.castShadow=true;
-  if(instBody.instanceColor)instBody.instanceColor.needsUpdate=true;
-  scene.add(instBody);scene.add(instHead);
+// ---- people: instanced body parts at true 1.7m scale, facing +X at yaw 0 ----
+function makePeopleIM(n){
+  const legGeo=new THREE.BoxGeometry(0.15,0.80,0.16);legGeo.translate(0,-0.40,0);
+  const torsoGeo=new THREE.CapsuleGeometry(0.185,0.34,4,10);torsoGeo.scale(0.78,1,1.12);
+  const armGeo=new THREE.CapsuleGeometry(0.052,0.46,3,8);armGeo.translate(0,-0.28,0);
+  const headGeo=new THREE.SphereGeometry(0.115,12,10);
+  const hairGeo=new THREE.SphereGeometry(0.12,12,8,0,Math.PI*2,0,Math.PI*0.55);
+  const clothMat=new THREE.MeshStandardMaterial({roughness:0.92});
+  const pantsMat=new THREE.MeshStandardMaterial({roughness:0.95});
+  const skinMat=new THREE.MeshStandardMaterial({roughness:0.75});
+  const hairMat=new THREE.MeshStandardMaterial({color:0x2a2320,roughness:0.95});
+  const parts={
+    legL:new THREE.InstancedMesh(legGeo,pantsMat,n),
+    legR:new THREE.InstancedMesh(legGeo,pantsMat.clone(),n),
+    torso:new THREE.InstancedMesh(torsoGeo,clothMat,n),
+    armL:new THREE.InstancedMesh(armGeo,clothMat.clone(),n),
+    armR:new THREE.InstancedMesh(armGeo,clothMat.clone(),n),
+    head:new THREE.InstancedMesh(headGeo,skinMat,n),
+    hair:new THREE.InstancedMesh(hairGeo,hairMat,n),
+  };
+  for(const k in parts){
+    parts[k].castShadow=true;
+    parts[k].instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(parts[k]);
+  }
+  return parts;
+}
+const _pm=new THREE.Matrix4(),_pm2=new THREE.Matrix4(),_pq=new THREE.Quaternion(),
+      _pe=new THREE.Euler(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3();
+function setPerson(parts,i,x,y,z,yaw,scale,swing){
+  // swing: leg/arm swing angle (0 standing); arms counter-swing
+  _pe.set(0,yaw,0);_pq.setFromEuler(_pe);_pv.set(x,y,z);_ps.set(scale,scale,scale);
+  _pm.compose(_pv,_pq,_ps);
+  const put=(mesh,ox,oy,oz,rz)=>{
+    _pe.set(0,0,rz||0);_pq.setFromEuler(_pe);_pv.set(ox,oy,oz);_ps.set(1,1,1);
+    _pm2.compose(_pv,_pq,_ps);_pm2.premultiply(_pm);
+    mesh.setMatrixAt(i,_pm2);
+  };
+  put(parts.legL,0,0.82,0.10,swing);
+  put(parts.legR,0,0.82,-0.10,-swing);
+  put(parts.torso,0,1.13,0,0);
+  put(parts.armL,0,1.36,0.245,-swing*0.8);
+  put(parts.armR,0,1.36,-0.245,swing*0.8);
+  put(parts.head,0.01,1.58,0,0);
+  put(parts.hair,-0.012,1.60,0,0);
+}
+function colorPeople(parts,cloth,pants,skin){
+  const n=parts.torso.count;
+  for(let i=0;i<n;i++){
+    const c=cloth[(rng()*cloth.length)|0];
+    parts.torso.setColorAt(i,c);parts.armL.setColorAt(i,c);parts.armR.setColorAt(i,c);
+    const p=pants[(rng()*pants.length)|0];
+    parts.legL.setColorAt(i,p);parts.legR.setColorAt(i,p);
+    parts.head.setColorAt(i,skin[(rng()*skin.length)|0]);
+  }
+  for(const k in parts) if(parts[k].instanceColor)parts[k].instanceColor.needsUpdate=true;
+}
+function finishPeople(parts){
+  for(const k in parts) parts[k].instanceMatrix.needsUpdate=true;
 }
 function buildStands(){
   const G=new THREE.Group();scene.add(G);
-  const clothColors=[0xc24334,0x33506e,0xd9c9a3,0x4a6b4f,0x8a5a7d,0xe0e0e0,0x2f4858,0xb58a3c].map(c=>new THREE.Color(c));
-  const skinColors=[0xe8c39a,0xd9a878,0xc98d5f,0xf0d0aa].map(c=>new THREE.Color(c));
+  const cloth=[0x9c4a3c,0x3c5064,0xc9b48f,0x54685a,0x7d6a7a,0xd8d4cc,0x44586a,0xa8834f,0x6e3f3a,0x4a5d7a].map(c=>new THREE.Color(c));
+  const pants=[0x33383f,0x4a4238,0x2e3a4a,0x5a5148,0x3a3a3a].map(c=>new THREE.Color(c));
+  const skin=[0xe8c39a,0xd9a878,0xc98d5f,0xf0d0aa].map(c=>new THREE.Color(c));
   const spots=[];
-  const addTier=(cx,cz,w,tiers)=>{
+  const addTier=(cx,cz,w,tiers,facing)=>{
+    // facing: +1 stand on north side facing south(+z), -1 south side facing north
     for(let t=0;t<tiers;t++){
-      const y=0.55+t*0.55, zz=cz - t*1.35;
-      box(G,t%2?MAT.stone:MAT.granite,w,0.55,1.5,cx,y-0.27,zz);
-      const n=Math.floor(w/0.85);
+      const y=0.5+t*0.58, zz=cz+facing*t*1.45;
+      box(G,t%2?MAT.stone:MAT.granite,w,0.5+t*0.58,1.6,cx,(0.5+t*0.58)/2,zz);
+      const n=Math.floor(w/0.95);
       for(let i=0;i<n;i++){
-        if(rng()<0.22)continue;
-        spots.push({x:cx-w/2+0.7+i*0.85+(rng()-0.5)*0.3,y:y+0.0,z:zz+(rng()-0.5)*0.5,rot:Math.PI+(rng()-0.5)*0.5,
-          col:clothColors[(rng()*clothColors.length)|0]});
+        if(rng()<0.18)continue;
+        spots.push({x:cx-w/2+0.8+i*0.95+(rng()-0.5)*0.3,y:y,z:zz+(rng()-0.5)*0.55,
+          yaw:(facing>0?-Math.PI/2:Math.PI/2)+(rng()-0.5)*0.35,s:0.94+rng()*0.1});
       }
     }
-    return tiers;
+    // side cheeks + front railing
+    for(const sd of [1,-1]) box(G,MAT.granite,0.4,0.5+tiers*0.58,tiers*1.45+1.2,cx+sd*w/2,(0.5+tiers*0.58)/2,cz+facing*(tiers-1)*0.72);
+    const railZ=cz-facing*0.85;
+    box(G,MAT.white,w,0.1,0.14,cx,1.25,railZ);
+    for(let x=-w/2;x<=w/2;x+=2.2) box(G,MAT.white,0.12,0.85,0.12,cx+x,0.85,railZ);
   };
-  // main reviewing stand in front of gate (north side), facing south (+z crowd rot ~pi? heads symmetric)
-  addTier(0,-13.5,32,4);
-  const banner=new THREE.Mesh(new THREE.PlaneGeometry(30,3.4),new THREE.MeshStandardMaterial({map:standBannerTex,roughness:0.7}));
-  banner.position.set(0,3.1,-19.6);banner.castShadow=true;G.add(banner);
-  box(G,MAT.redPlain,30.6,4.0,0.3,0,3.1,-19.85);
-  box(G,MAT.redPlain,31,0.5,0.6,0,1.25,-19.4);
-  // side stands
-  addTier(-38,-13,20,3);addTier(38,-13,20,3);
-  addTier(-30,15.5,18,3);addTier(30,15.5,18,3);
-  // sidewalk crowd lines along avenue
-  for(let x=-62;x<64;x+=2.1){
-    if(Math.abs(x)<20)continue;
-    if(rng()<0.45)spots.push({x:x+(rng()-0.5)*0.8,y:0.35,z:-11.3+(rng()-0.5)*0.6,rot:0,col:clothColors[(rng()*clothColors.length)|0]});
-    if(rng()<0.4)spots.push({x:x+(rng()-0.5)*0.8,y:0.35,z:11.3+(rng()-0.5)*0.6,rot:Math.PI,col:clothColors[(rng()*clothColors.length)|0]});
+  // reviewing stands flanking the axis, north and south
+  addTier(-31,-14.5,24,4,1);addTier(31,-14.5,24,4,1);
+  addTier(-31,15.5,24,4,-1);addTier(31,15.5,24,4,-1);
+  // centre banner in front of the north side, low enough to keep arches visible
+  const banner=new THREE.Mesh(new THREE.PlaneGeometry(27,2.1),
+    new THREE.MeshStandardMaterial({map:standBannerTex,roughness:0.75}));
+  banner.position.set(0,2.3,-13.2);banner.castShadow=true;G.add(banner);
+  box(G,MAT.redPlain,27.5,2.45,0.25,0,2.3,-13.42);
+  for(const px of [-13.2,13.2]) cyl(G,MAT.dark,0.09,0.11,3.6,px,1.8,-13.45,8);
+  // sidewalk crowd lines along the avenue
+  for(let x=-64;x<66;x+=1.9){
+    if(Math.abs(x)<17)continue;
+    if(rng()<0.5)spots.push({x:x+(rng()-0.5)*0.7,y:0.18,z:-10.1+(rng()-0.5)*0.7,yaw:-Math.PI/2+(rng()-0.5)*0.4,s:0.94+rng()*0.1});
+    if(rng()<0.45)spots.push({x:x+(rng()-0.5)*0.7,y:0.18,z:10.1+(rng()-0.5)*0.7,yaw:Math.PI/2+(rng()-0.5)*0.4,s:0.94+rng()*0.1});
   }
-  const bodyIM=new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.17,0.62,3,8),new THREE.MeshStandardMaterial({roughness:0.9}),spots.length);
-  const headIM=new THREE.InstancedMesh(new THREE.SphereGeometry(0.115,10,8),new THREE.MeshStandardMaterial({roughness:0.7}),spots.length);
-  spots.forEach((sp,i)=>{headIM.setColorAt(i,skinColors[(rng()*skinColors.length)|0]);});
-  if(headIM.instanceColor)headIM.instanceColor.needsUpdate=true;
-  crowdRic(bodyIM,headIM,spots);
+  const parts=makePeopleIM(spots.length);
+  spots.forEach((sp,i)=>setPerson(parts,i,sp.x,sp.y,sp.z,sp.yaw,sp.s,0));
+  colorPeople(parts,cloth,pants,skin);
+  finishPeople(parts);
 }
+
 function buildTreesLamps(){
   const treeSpots=[];
-  for(let x=-72;x<=72;x+=9){
-    if(Math.abs(x)<7)continue;
-    treeSpots.push({x:x+rng()*2-1,z:-22.5,s:0.9+rng()*0.35});
-    treeSpots.push({x:x+4+rng()*2-1,z:12.6,s:0.9+rng()*0.35});
+  for(let x=-74;x<=74;x+=9.5){
+    if(Math.abs(x)>19)treeSpots.push({x:x+rng()*1.6-0.8,z:-12.6,s:0.92+rng()*0.3});
+    treeSpots.push({x:x+4.5+rng()*1.6-0.8,z:12.6,s:0.92+rng()*0.3});
   }
-  // extra rows on square sides
-  for(let z=-20;z<=30;z+=10){treeSpots.push({x:-46+rng()*2,z,s:1});treeSpots.push({x:46+rng()*2,z,s:1});}
+  for(let z=-16;z<=36;z+=11){treeSpots.push({x:-52+rng()*2,z,s:1});treeSpots.push({x:52+rng()*2,z,s:1});}
   const n=treeSpots.length;
-  const trunkIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09,0.16,2.8,7),MAT.trunk,n);
-  const folIM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.12,1),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),n);
-  const fol2IM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.78,1),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),n);
+  const trunkIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13,0.24,3.1,8),MAT.trunk,n);
+  const branchIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.10,1.7,6),MAT.trunk,n*3);
+  const folIM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.35,1),
+    new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),n*4);
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
-  const cTmp=new THREE.Color(),cGreen=new THREE.Color();
+  const cTmp=new THREE.Color();
   treeSpots.forEach((t,i)=>{
-    e.set(0,rng()*Math.PI*2,0);q.setFromEuler(e);sc.set(t.s,t.s,t.s);
-    v.set(t.x,1.4*t.s,t.z);m4.compose(v,q,sc);trunkIM.setMatrixAt(i,m4);
-    v.set(t.x,(2.8+0.85)*t.s,t.z);m4.compose(v,q,sc);folIM.setMatrixAt(i,m4);
-    v.set(t.x+rng()*0.8-0.4,(2.8+1.6)*t.s,t.z+rng()*0.8-0.4);m4.compose(v,q,sc);fol2IM.setMatrixAt(i,m4);
-    cGreen.setHSL(0.29+rng()*0.05,0.45,0.26+rng()*0.09);
-    cTmp.copy(cGreen);folIM.setColorAt(i,cTmp);
-    cTmp.offsetHSL(0,0,0.05);fol2IM.setColorAt(i,cTmp);
+    const yaw=rng()*Math.PI*2;
+    e.set(0,yaw,0);q.setFromEuler(e);sc.set(t.s,t.s,t.s);
+    v.set(t.x,1.55*t.s,t.z);m4.compose(v,q,sc);trunkIM.setMatrixAt(i,m4);
+    for(let b=0;b<3;b++){
+      const a=yaw+b*2.1;
+      e.set(Math.cos(a)*0.75,0,Math.sin(a)*0.75);q.setFromEuler(e);
+      v.set(t.x+Math.sin(a)*0.55*t.s,3.35*t.s,t.z+Math.cos(a)*0.55*t.s);
+      m4.compose(v,q,sc);branchIM.setMatrixAt(i*3+b,m4);
+    }
+    const puffs=[[0,4.35,0,1.15],[0.95,3.8,0.4,0.8],[-0.9,3.95,-0.35,0.85],[0.15,4.95,-0.55,0.75]];
+    puffs.forEach((p,k)=>{
+      e.set(rng()*0.6,yaw+k,rng()*0.6);q.setFromEuler(e);
+      sc.set(t.s*p[3]*1.18,t.s*p[3]*0.88,t.s*p[3]*1.18);
+      v.set(t.x+p[0]*t.s,p[1]*t.s,t.z+p[2]*t.s);
+      m4.compose(v,q,sc);folIM.setMatrixAt(i*4+k,m4);
+      cTmp.setHSL(0.32+rng()*0.03,0.48,0.125+rng()*0.05);
+      folIM.setColorAt(i*4+k,cTmp);
+    });
   });
-  for(const im of [trunkIM,folIM,fol2IM]){im.castShadow=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;scene.add(im);}
-  // lampposts with lanterns
+  for(const im of [trunkIM,branchIM,folIM]){
+    im.castShadow=true;im.receiveShadow=true;
+    if(im.instanceColor)im.instanceColor.needsUpdate=true;
+    scene.add(im);
+  }
+  // Chang'an Avenue huadeng: grey pole with a cluster of white globes
   const G=new THREE.Group();scene.add(G);
+  const poleMat=new THREE.MeshStandardMaterial({color:0x8b9096,metalness:0.55,roughness:0.45});
+  const globeMat=new THREE.MeshStandardMaterial({color:0xf5efdd,roughness:0.35,emissive:0x443a20,emissiveIntensity:0.35});
+  const globeGeo=new THREE.SphereGeometry(0.21,12,10);
   for(let x=-70;x<=70;x+=17.5){
     for(const sd of [1,-1]){
-      cyl(G,MAT.dark,0.06,0.1,7.2,x,3.6,sd*9.6,8);
-      for(const off of [-0.55,0.55]){
-        const lan=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),MAT.lantern);
-        lan.scale.y=1.2;lan.position.set(x+off,6.9,sd*9.6);lan.castShadow=true;G.add(lan);
+      const z=sd*9.55;
+      cyl(G,poleMat,0.07,0.13,7.6,x,3.8,z,10);
+      cyl(G,poleMat,0.34,0.44,0.55,x,0.27,z,12);
+      cyl(G,poleMat,0.05,0.05,1.1,x,7.95,z,8);
+      const top=new THREE.Mesh(new THREE.SphereGeometry(0.30,14,12),globeMat);
+      top.position.set(x,8.62,z);top.castShadow=true;G.add(top);
+      for(let k=0;k<8;k++){
+        const a=k/8*Math.PI*2;
+        const gl=new THREE.Mesh(globeGeo,globeMat);
+        gl.position.set(x+Math.cos(a)*0.62,7.95+Math.abs(Math.sin(a))*0.12,z+Math.sin(a)*0.62);
+        gl.castShadow=true;G.add(gl);
+        tubeBetween(G,V3(x,7.55,z),V3(x+Math.cos(a)*0.62,7.88,z+Math.sin(a)*0.62),0.028,poleMat);
       }
-      box(G,MAT.dark,1.5,0.09,0.09,x,7.15,sd*9.6);
+      // red lantern pair below the globes during festival dressing
+      for(const off of [-0.5,0.5]){
+        const lan=new THREE.Mesh(new THREE.SphereGeometry(0.24,12,10),MAT.lantern);
+        lan.scale.y=1.18;lan.position.set(x+off,6.55,z);lan.castShadow=true;G.add(lan);
+        cyl(G,MAT.dark,0.018,0.018,0.75,x+off,7.05,z,5);
+      }
     }
   }
-  // red flags on poles along avenue
+  // red flags on poles along the avenue, all flying the same way
   for(let x=-63;x<=63;x+=18){
-    if(Math.abs(x)<10)continue;
+    if(Math.abs(x)<11)continue;
     for(const sd of [1,-1]){
-      cyl(G,MAT.dark,0.04,0.06,5.4,x,2.7,sd*10.8,8);
-      const f=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.95),new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:0.9}));
-      f.position.set(x+0.78,4.75,sd*10.8);f.rotation.y=sd>0?0.15:-0.15+Math.PI;f.castShadow=true;G.add(f);
+      cyl(G,poleMat,0.035,0.055,5.6,x,2.8,sd*11.2,8);
+      const f=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.0),
+        new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:0.9}));
+      f.position.set(x+0.78,5.0,sd*11.2);f.castShadow=true;G.add(f);
     }
   }
 }
+
 function buildSkyline(){
   const G=new THREE.Group();scene.add(G);
-  const matA=new THREE.MeshStandardMaterial({color:0x8fa3b5,roughness:0.95});
-  const matB=new THREE.MeshStandardMaterial({color:0xa7b3ba,roughness:0.95});
-  for(let i=0;i<16;i++){
-    const x=-130+i*17+(rng()*8-4), w=10+rng()*8, h=14+rng()*22;
-    box(G,rng()<0.5?matA:matB,w,h,10,x,h/2,-105-rng()*20);
+  const winTex=makeTexture((g,W,H)=>{
+    g.fillStyle='#aeb8bf';g.fillRect(0,0,W,H);
+    for(let y=14;y<H-10;y+=26)for(let x=10;x<W-10;x+=24){
+      g.fillStyle=rng()<0.72?'rgba(84,102,118,0.9)':'rgba(160,175,185,0.95)';
+      g.fillRect(x,y,15,17);
+    }
+  },256,256);
+  winTex.repeat.set(2,2);
+  const matA=new THREE.MeshStandardMaterial({map:winTex,roughness:0.95});
+  const matB=new THREE.MeshStandardMaterial({color:0xa3adb2,roughness:0.95});
+  // distant blocks north and south, kept lower than the gate tower
+  for(let i=0;i<15;i++){
+    const x=-145+i*20+(rng()*8-4),w=11+rng()*8,h=9+rng()*10;
+    box(G,rng()<0.8?matA:matB,w,h,10,x,h/2,-138-rng()*24);
   }
   for(let i=0;i<12;i++){
-    const z=70+rng()*22, x=-120+i*22+(rng()*10-5), w=12+rng()*10, h=10+rng()*16;
-    box(G,rng()<0.5?matA:matB,w,h,10,x,h/2,z);
+    const x=-135+i*24+(rng()*10-5),w=12+rng()*10,h=8+rng()*10;
+    box(G,rng()<0.8?matA:matB,w,h,10,x,h/2,118+rng()*26);
   }
-  for(const sd of [1,-1]) for(let i=0;i<5;i++){
-    box(G,matB,10,9+rng()*10,10,sd*(95+rng()*18),6,-40+i*22);
+  // Zhengyangmen gate tower closing the south end of the square
+  {
+    const gz=102;
+    box(G,MAT.granite,34,1.0,15,0,0.5,gz);
+    box(G,MAT.redWall,32,9.5,13,0,5.7,gz);
+    box(G,MAT.white,32.7,0.4,13.7,0,10.6,gz);
+    const arch=new THREE.Mesh(new THREE.CircleGeometry(2.6,20,0,Math.PI),
+      new THREE.MeshStandardMaterial({color:0x1c100c,roughness:1}));
+    arch.position.set(0,3.4,gz-6.56);arch.rotation.y=Math.PI;G.add(arch);
+    box(G,new THREE.MeshStandardMaterial({color:0x1c100c,roughness:1}),5.2,3.4,0.2,0,1.7,gz-6.56);
+    const y1=hall(G,26,9,10.8,gz);
+    hipRoof(G,29,12,4.6,0,y1+0.02,gz);
+    const y2=hall(G,19,7.5,y1+4.0,gz);
+    hipRoof(G,22,10.5,4.4,0,y2+0.02,gz);
+    flushTileEnds(G);
+  }
+  // Great Hall / National Museum style colonnaded blocks east and west of the square
+  for(const sd of [1,-1]){
+    const bx=sd*86,bz=26;
+    box(G,matB,15,15,74,bx,7.5,bz);
+    box(G,MAT.granite,16.5,1.1,76,bx,15.4,bz);
+    box(G,MAT.granite,17,1.6,77,bx,0.8,bz);
+    const colGeo=new THREE.CylinderGeometry(0.42,0.46,12.5,10);
+    for(let i=0;i<13;i++){
+      meshAt(G,colGeo,MAT.granite,bx-sd*8.6,7.6,bz-33+i*5.5);
+    }
+    box(G,MAT.granite,1.6,1.2,74,bx-sd*8.6,14.2,bz);
+    const winBand=new THREE.Mesh(new THREE.PlaneGeometry(68,7.5),
+      new THREE.MeshStandardMaterial({map:winTex,roughness:0.9}));
+    winBand.position.set(bx-sd*7.56,8.2,bz);
+    winBand.rotation.y=sd>0?-Math.PI/2:Math.PI/2;
+    G.add(winBand);
+    box(G,MAT.granite,3.2,0.5,30,bx-sd*9.6,0.25,bz);
+    box(G,MAT.granite,2.2,0.5,30,bx-sd*9.1,0.72,bz);
   }
 }
 const clouds=[];
+
 function buildClouds(){
-  const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.8,fog:false});
-  for(let i=0;i<8;i++){
+  const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.34,fog:false});
+  for(let i=0;i<7;i++){
     const g=new THREE.Group();
-    const puffs=3+Math.floor(rng()*3);
+    const puffs=5+Math.floor(rng()*4);
     for(let k=0;k<puffs;k++){
-      const s=new THREE.Mesh(new THREE.SphereGeometry(3+rng()*4,12,9),mat);
-      s.position.set(k*4.5-puffs*2+rng()*2,rng()*1.2,rng()*3-1.5);s.scale.y=0.42;g.add(s);
+      const s=new THREE.Mesh(new THREE.SphereGeometry(4.5+rng()*5,14,10),mat);
+      s.position.set(k*6-puffs*3+rng()*3,rng()*1.6,rng()*5-2.5);
+      s.scale.set(1.6,0.24,1);g.add(s);
     }
-    g.position.set(-140+rng()*280,40+rng()*16,-130+rng()*260);
+    g.position.set(-180+rng()*360,68+rng()*24,-170+rng()*320);
     scene.add(g);clouds.push(g);
   }
 }
-
-
-// ---------- square decor: flower beds, baskets, red carpet, pillars ----------
-const flowerTex=makeTexture((g,w,h)=>{
-  g.fillStyle='#3e6b2f';g.fillRect(0,0,w,h);
-  const cols=['#d42a20','#f4c95d','#e87aa0','#ffffff','#e87a2e','#c23a6e'];
-  for(let i=0;i<1100;i++){
-    g.fillStyle=cols[(rng()*cols.length)|0];
-    g.beginPath();g.arc(rng()*w,rng()*h,2+rng()*3.2,0,7);g.fill();
+// ---------- square decor: flower beds, baskets, pillars ----------
+const flowerTex=makeTexture((g,W,H)=>{
+  // patterned festival flower bed: green base, colour bands and dots
+  g.fillStyle='#3c6331';g.fillRect(0,0,W,H);
+  const bands=['#c23a2e','#e8a13c','#d4698a','#c23a2e','#e8d44c'];
+  bands.forEach((c,i)=>{
+    g.fillStyle=c;
+    const y=H*(0.12+i*0.19);
+    for(let x=8;x<W;x+=26){g.beginPath();g.arc(x+(i%2)*12,y,9,0,7);g.fill();}
+  });
+  for(let i=0;i<500;i++){
+    g.fillStyle=`rgba(30,70,28,${0.25+rng()*0.4})`;
+    g.beginPath();g.arc(rng()*W,rng()*H,3+rng()*5,0,7);g.fill();
   }
 },256,256);
 flowerTex.repeat.set(3,2);
 const MAT_FLOWER=new THREE.MeshStandardMaterial({map:flowerTex,roughness:1});
-const flowerTexFine=flowerTex.clone();flowerTexFine.repeat.set(10,6);flowerTexFine.needsUpdate=true;
+const flowerTexFine=flowerTex.clone();flowerTexFine.repeat.set(6,3);flowerTexFine.needsUpdate=true;
 const MAT_FLOWER_FINE=new THREE.MeshStandardMaterial({map:flowerTexFine,roughness:1});
+const FLOWER_COLS=[0xc23a2e,0xe87aa0,0xf4c95d,0xe87a2e,0xd94f6a,0xf2ede2].map(c=>new THREE.Color(c));
+function flowerDome(parent,cx,cy,cz,r,count){
+  // instanced flower heads scattered over a dome surface
+  const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16,0),
+    new THREE.MeshStandardMaterial({roughness:0.95,flatShading:true}),count);
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();
+  for(let i=0;i<count;i++){
+    const a=rng()*Math.PI*2,ph=Math.acos(1-rng()*0.92);
+    const rr=r*(0.92+rng()*0.14);
+    v.set(cx+rr*Math.sin(ph)*Math.cos(a),cy+rr*Math.cos(ph)*0.62,cz+rr*Math.sin(ph)*Math.sin(a));
+    e.set(rng()*3,rng()*3,rng()*3);q.setFromEuler(e);
+    const s2=0.75+rng()*0.8;sc.set(s2,s2*0.8,s2);
+    m4.compose(v,q,sc);im.setMatrixAt(i,m4);
+    im.setColorAt(i,FLOWER_COLS[(rng()*FLOWER_COLS.length)|0]);
+  }
+  if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  im.castShadow=true;parent.add(im);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(r*0.94,18,12),
+    new THREE.MeshStandardMaterial({color:0x3c6331,roughness:1}));
+  core.scale.y=0.62;core.position.set(cx,cy,cz);core.castShadow=true;parent.add(core);
+  return im;
+}
 function flowerBed(parent,x,z,w,d,ry=0){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;parent.add(g);
-  box(g,new THREE.MeshStandardMaterial({color:0x2f5230,roughness:1}),w,0.55,d,0,0.27,0);
-  const top=new THREE.Mesh(new THREE.PlaneGeometry(w-0.5,d-0.5),MAT_FLOWER);
-  top.rotation.x=-Math.PI/2;top.position.y=0.56;top.receiveShadow=true;g.add(top);
+  // soil bed with a clipped hedge border
+  box(g,new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:1}),w,0.42,d,0,0.21,0);
+  const hedge=new THREE.MeshStandardMaterial({color:0x2f5230,roughness:1});
+  box(g,hedge,w+0.35,0.55,0.5,0,0.28,d/2+0.1);
+  box(g,hedge,w+0.35,0.55,0.5,0,0.28,-d/2-0.1);
+  box(g,hedge,0.5,0.55,d+0.35,w/2+0.1,0.28,0);
+  box(g,hedge,0.5,0.55,d+0.35,-w/2-0.1,0.28,0);
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(w-0.4,d-0.4),MAT_FLOWER);
+  top.rotation.x=-Math.PI/2;top.position.y=0.44;top.receiveShadow=true;g.add(top);
+  // scattered flower heads for relief
+  const n=Math.floor(w*d*1.1);
+  const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13,0),
+    new THREE.MeshStandardMaterial({roughness:0.95,flatShading:true}),n);
+  const m4=new THREE.Matrix4();
+  for(let i=0;i<n;i++){
+    m4.makeTranslation((rng()-0.5)*(w-0.8),0.52+rng()*0.1,(rng()-0.5)*(d-0.8));
+    im.setMatrixAt(i,m4);
+    im.setColorAt(i,FLOWER_COLS[(rng()*FLOWER_COLS.length)|0]);
+  }
+  if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  g.add(im);
   return g;
 }
-function flowerBasket(parent,x,z,signText){
+function flowerBasket(parent,x,z,signText,facing){
+  // giant festival flower basket: woven tapered basket, handles, flower dome, sign
   const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
-  cyl(g,MAT.redPlain,1.15,1.75,2.7,0,1.35,0,4).rotation.y=Math.PI/4;
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(2.15,18,12),MAT_FLOWER_FINE);
-  dome.scale.y=0.55;dome.position.y=3.1;dome.castShadow=true;g.add(dome);
-  cyl(g,MAT.gold,1.95,1.95,0.22,0,2.62,0,18);
+  const weaveTex=makeTexture((gg,W,H)=>{
+    gg.fillStyle='#8a5a30';gg.fillRect(0,0,W,H);
+    for(let y=0;y<H;y+=22){
+      gg.fillStyle=(y/22)%2?'rgba(60,36,14,0.35)':'rgba(220,170,100,0.22)';
+      gg.fillRect(0,y,W,11);
+    }
+    for(let xx=0;xx<W;xx+=26){gg.fillStyle='rgba(60,36,14,0.28)';gg.fillRect(xx,0,7,H);}
+  },256,256);
+  weaveTex.repeat.set(6,2);
+  const basket=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.0,2.5,18,1,true),
+    new THREE.MeshStandardMaterial({map:weaveTex,roughness:0.9,side:THREE.DoubleSide}));
+  basket.position.y=1.55;basket.castShadow=true;basket.receiveShadow=true;g.add(basket);
+  const bottom=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.12,0.35,18),
+    new THREE.MeshStandardMaterial({color:0x7a4e28,roughness:0.9}));
+  bottom.position.y=0.42;bottom.castShadow=true;g.add(bottom);
+  box(g,MAT.granite,2.9,0.28,2.9,0,0.14,0);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.55,0.11,10,28),
+    new THREE.MeshStandardMaterial({color:0xa87c34,roughness:0.6,metalness:0.2}));
+  rim.rotation.x=Math.PI/2;rim.position.y=2.82;rim.castShadow=true;g.add(rim);
+  // arched handles either side
+  for(const sd of [1,-1]){
+    const curve=new THREE.CatmullRomCurve3([
+      V3(sd*1.45,2.5,0),V3(sd*1.85,3.8,0),V3(sd*1.15,4.65,0)]);
+    const handle=new THREE.Mesh(new THREE.TubeGeometry(curve,14,0.085,8),
+      new THREE.MeshStandardMaterial({color:0xa87c34,roughness:0.55,metalness:0.25}));
+    handle.castShadow=true;g.add(handle);
+  }
+  flowerDome(g,0,3.18,0,1.72,240);
   if(signText){
     const tex=textPlateTexture([signText],{w:512,h:160,bg:'#a52a1e',fg:'#f4c95d',font:'96px "STKaiti","KaiTi","PingFang SC",serif'});
-    const plate=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.8),new THREE.MeshStandardMaterial({map:tex,roughness:0.6}));
-    plate.position.set(0,1.5,-1.62);plate.rotation.y=Math.PI;plate.rotation.x=0.12;g.add(plate);
+    const plate=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.78),
+      new THREE.MeshStandardMaterial({map:tex,roughness:0.6}));
+    plate.position.set(0,1.65,facing*1.34);
+    if(facing<0)plate.rotation.y=Math.PI;
+    plate.rotation.x=facing*0.10;
+    g.add(plate);
+    box(g,MAT.gold,2.62,0.9,0.07,0,1.65,facing*1.30);
   }
   return g;
 }
 function buildSquareDecor(){
   const G=new THREE.Group();scene.add(G);
   // central axis walkway (avenue -> flag platform -> monument)
-  const walk=new THREE.Mesh(new THREE.PlaneGeometry(11,42),new THREE.MeshStandardMaterial({color:0xb0a894,roughness:0.95}));
-  walk.rotation.x=-Math.PI/2;walk.position.set(0,0.035,27);walk.receiveShadow=true;G.add(walk);
-  // red carpet in front of the gate
-  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(46,7.6),new THREE.MeshStandardMaterial({color:0xb01e1e,roughness:0.92}));
-  carpet.rotation.x=-Math.PI/2;carpet.position.set(0,0.07,0);carpet.receiveShadow=true;G.add(carpet);
-  // flower beds flanking the flag platform + square corners
-  flowerBed(G,-11,26,10,15);flowerBed(G,11,26,10,15);
-  flowerBed(G,-26,38,14,6);flowerBed(G,26,38,14,6);
-  flowerBed(G,-34,14,12,5);flowerBed(G,34,14,12,5);
-  flowerBed(G,-24,-24.5,16,5);flowerBed(G,24,-24.5,16,5);
-  // big flower baskets on the square axis, south of the avenue
-  flowerBasket(G,-14,17.5,'欢度国庆');
-  flowerBasket(G,14,17.5,'欢度国庆');
-  flowerBasket(G,-14,-17.5,'欢度国庆');
-  flowerBasket(G,14,-17.5,'欢度国庆');
+  const walk=new THREE.Mesh(new THREE.PlaneGeometry(11,40),
+    new THREE.MeshStandardMaterial({color:0xaca38f,roughness:0.95}));
+  walk.rotation.x=-Math.PI/2;walk.position.set(0,0.035,28);walk.receiveShadow=true;G.add(walk);
+  // flower beds flanking the flag platform and square corners
+  flowerBed(G,-11.5,27,10,15);flowerBed(G,11.5,27,10,15);
+  flowerBed(G,-27,40,15,6.5);flowerBed(G,27,40,15,6.5);
+  flowerBed(G,-38,14,12,5);flowerBed(G,38,14,12,5);
+  // giant flower baskets either side of the avenue, signs facing the roadway
+  flowerBasket(G,-14.5,17.8,'欢度国庆',-1);
+  flowerBasket(G,14.5,17.8,'欢度国庆',-1);
+  flowerBasket(G,-14.5,-17.8,'欢度国庆',1);
+  flowerBasket(G,14.5,-17.8,'欢度国庆',1);
   // flower pillars along the avenue
   for(let x=-55;x<=55;x+=22){
-    if(Math.abs(x)<9)continue;
+    if(Math.abs(x)<10)continue;
     for(const sd of [1,-1]){
-      const g=new THREE.Group();g.position.set(x,0,sd*9.9);G.add(g);
-      cyl(g,MAT_FLOWER_FINE,0.42,0.5,4.0,0,2.0,0,12);
-      cyl(g,MAT.redPlain,0.62,0.42,0.7,0,4.35,0,12);
-      const dome=new THREE.Mesh(new THREE.SphereGeometry(0.95,14,10),MAT_FLOWER_FINE);
-      dome.scale.y=0.7;dome.position.y=4.95;dome.castShadow=true;g.add(dome);
-      cyl(g,MAT.stone,0.55,0.65,0.35,0,0.17,0,12);
+      const g=new THREE.Group();g.position.set(x,0,sd*10.75);G.add(g);
+      cyl(g,MAT.stone,0.62,0.72,0.4,0,0.2,0,12);
+      const col=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.46,3.4,14),MAT_FLOWER_FINE);
+      col.position.y=2.1;col.castShadow=true;g.add(col);
+      cyl(g,MAT.redPlain,0.55,0.42,0.45,0,4.0,0,12);
+      flowerDome(g,0,4.35,0,0.78,70);
     }
   }
-  // balloon clusters at the four square corners
-  const balloonCols=[0xd42a20,0xf4c95d,0x2e6fd4,0xe87aa0,0xffffff];
-  for(const [bx,bz] of [[-28,18],[28,18],[-28,-19],[28,-19]]){
+  // balloon clusters at the square corners, kept clear of the camera paths
+  const balloonCols=[0xc23a2e,0xe8b13c,0x3a6ea8,0xd4698a,0xf2ede2];
+  for(const [bx,bz] of [[-34,21],[34,21],[-34,-20.5],[34,-20.5]]){
     const cl=new THREE.Group();cl.position.set(bx,0,bz);G.add(cl);
-    cyl(cl,MAT.dark,0.03,0.05,2.6,0,1.3,0,6);
+    cyl(cl,MAT.dark,0.03,0.05,2.2,0,1.1,0,6);
+    box(cl,MAT.granite,0.7,0.4,0.7,0,0.2,0);
     for(let i=0;i<7;i++){
-      const b=new THREE.Mesh(new THREE.SphereGeometry(0.42+rng()*0.22,12,10),
+      const b=new THREE.Mesh(new THREE.SphereGeometry(0.34+rng()*0.16,12,10),
         new THREE.MeshStandardMaterial({color:balloonCols[i%balloonCols.length],roughness:0.35}));
       const a=i/7*Math.PI*2;
-      b.position.set(Math.cos(a)*0.85,3.1+rng()*0.5,Math.sin(a)*0.85);
-      b.castShadow=true;cl.add(b);
+      b.position.set(Math.cos(a)*0.68,3.3+rng()*0.45,Math.sin(a)*0.68);
+      b.scale.y=1.18;b.castShadow=true;cl.add(b);
+      tubeBetween(cl,V3(0,2.2,0),b.position.clone().add(V3(0,-0.42,0)),0.008,MAT.dark);
     }
     balloonClusters.push(cl);
   }
@@ -1176,29 +1537,79 @@ function buildFloats(){
     floats.push({group:g,off:d.off,wheels});
   }
 }
+
 function buildFloatFlowers(g){
-  const basket=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.1,1.8,4),MAT.redPlain);
-  basket.rotation.y=Math.PI/4;basket.position.set(-0.6,2.3,0);basket.castShadow=true;g.add(basket);
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(2.5,18,12),MAT_FLOWER_FINE);
-  dome.scale.y=0.6;dome.position.set(-0.6,3.6,0);dome.castShadow=true;g.add(dome);
-  const star=new THREE.Mesh(new THREE.SphereGeometry(0.5,10,8),MAT.gold);
-  star.position.set(-0.6,4.9,0);star.castShadow=true;g.add(star);
-  flowerBed(g,2.4,0,2.4,2.1);
+  const basket=new THREE.Mesh(new THREE.CylinderGeometry(1.35,0.9,1.7,16,1,true),
+    new THREE.MeshStandardMaterial({color:0x9c6a34,roughness:0.9,side:THREE.DoubleSide}));
+  basket.position.set(-1.1,2.25,0);basket.castShadow=true;g.add(basket);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.35,0.09,8,24),MAT.gold);
+  rim.rotation.x=Math.PI/2;rim.position.set(-1.1,3.12,0);g.add(rim);
+  flowerDome(g,-1.1,3.25,0,1.7,190);
+  flowerBed(g,1.9,0,2.6,2.2).position.y=1.37;
+  for(const sd of [1,-1]){
+    const curve=new THREE.CatmullRomCurve3([
+      V3(-1.1+sd*1.25,2.9,0),V3(-1.1+sd*1.7,4.1,0),V3(-1.1+sd*1.05,5.0,0)]);
+    const handle=new THREE.Mesh(new THREE.TubeGeometry(curve,12,0.06,8),MAT.gold);
+    handle.castShadow=true;g.add(handle);
+  }
 }
+
 function buildFloatFlag(g){
-  for(const sd of [1,-1]) cyl(g,MAT.gold,0.09,0.09,5.2,sd*2.6-0.6,3.9,0,10);
-  const fg=new THREE.PlaneGeometry(5.6,3.4,20,10);
+  // red flag sculpture rising from a flower base, framed by gold poles
+  flowerDome(g,-0.7,1.75,0,1.85,150);
+  for(const sd of [1,-1]){
+    cyl(g,MAT.gold,0.07,0.07,4.6,-0.7+sd*2.35,3.6,0,10);
+    const fin=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),MAT.gold);
+    fin.position.set(-0.7+sd*2.35,5.98,0);g.add(fin);
+  }
+  const fg=new THREE.PlaneGeometry(4.55,2.75,20,10);
   const fl=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:0.9}));
-  fl.position.set(-0.6,5.3,0);fl.castShadow=true;g.add(fl);
+  fl.position.set(-0.7,4.55,0);fl.castShadow=true;g.add(fl);
   g.userData.bigFlag=fl;g.userData.bigFlagBase=fg.attributes.position.array.slice();
-  const star=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,10),MAT.gold);
-  star.position.set(-0.6,2.2,0);star.castShadow=true;g.add(star);
 }
+
 function buildFloatGate(g){
-  box(g,MAT.redWall,5.4,2.2,1.6,-1.4,2.5,0);
-  box(g,MAT.redPlain,3.6,1.5,1.1,-1.4,4.3,0);
-  const rf=new THREE.Mesh(new THREE.ConeGeometry(1,1.5,4),MAT.roof);
-  rf.rotation.y=Math.PI/4;rf.scale.set(3.1,1,1.25);rf.position.set(-1.4,5.55,0);rf.castShadow=true;g.add(rf);
+  // miniature Tiananmen: terrace with arch texture, colonnade hall, golden hip roof
+  const archTex=makeTexture((gg,W,H)=>{
+    gg.fillStyle='#9c2b1f';gg.fillRect(0,0,W,H);
+    gg.fillStyle='#7e2118';
+    for(let y=0;y<H;y+=18)gg.fillRect(0,y,W,3);
+    for(let i=0;i<5;i++){
+      const cx=W*(0.14+i*0.18),aw=W*0.085,ah=H*0.62;
+      gg.fillStyle='#e8e2d4';
+      gg.beginPath();gg.moveTo(cx-aw/2-5,H);gg.lineTo(cx-aw/2-5,H-ah+aw/2);
+      gg.arc(cx,H-ah+aw/2,aw/2+5,Math.PI,0);gg.lineTo(cx+aw/2+5,H);gg.closePath();gg.fill();
+      gg.fillStyle='#1c100c';
+      gg.beginPath();gg.moveTo(cx-aw/2,H);gg.lineTo(cx-aw/2,H-ah+aw/2);
+      gg.arc(cx,H-ah+aw/2,aw/2,Math.PI,0);gg.lineTo(cx+aw/2,H);gg.closePath();gg.fill();
+    }
+    gg.fillStyle='#f0c94e';gg.fillRect(W*0.44,H*0.06,W*0.12,H*0.3);
+    gg.fillStyle='#b81f16';gg.fillRect(W*0.455,H*0.085,W*0.09,H*0.25);
+  },512,192);
+  archTex.repeat.set(1,1);
+  const terr=new THREE.Mesh(new THREE.BoxGeometry(5.6,2.0,1.9),
+    [MAT.redWall,MAT.redWall,MAT.stone,MAT.redWall,
+     new THREE.MeshStandardMaterial({map:archTex,roughness:0.85}),
+     new THREE.MeshStandardMaterial({map:archTex,roughness:0.85})]);
+  terr.position.set(-0.9,2.35,0);terr.castShadow=true;terr.receiveShadow=true;g.add(terr);
+  box(g,MAT.white,5.8,0.22,2.1,-0.9,3.45,0);
+  // hall with red columns and lattice band
+  box(g,MAT.redPlain,4.1,1.15,1.35,-0.9,4.15,0);
+  for(let i=0;i<7;i++){
+    cyl(g,new THREE.MeshStandardMaterial({color:0xb03424,roughness:0.75}),
+      0.07,0.07,1.15,-0.9-1.8+i*0.6,4.15,0.72,8);
+    cyl(g,new THREE.MeshStandardMaterial({color:0xb03424,roughness:0.75}),
+      0.07,0.07,1.15,-0.9-1.8+i*0.6,4.15,-0.72,8);
+  }
+  // golden hip roof as an extruded trapezoid profile
+  const prof=new THREE.Shape();
+  prof.moveTo(-2.65,0);prof.lineTo(-1.55,0.95);prof.lineTo(1.55,0.95);prof.lineTo(2.65,0);prof.closePath();
+  const roofGeo=new THREE.ExtrudeGeometry(prof,{depth:1.95,bevelEnabled:false});
+  roofGeo.translate(0,0,-0.975);
+  const roof=new THREE.Mesh(roofGeo,MAT.roof);
+  roof.position.set(-0.9,4.78,0);roof.castShadow=true;g.add(roof);
+  box(g,MAT_RIDGE,3.4,0.18,0.3,-0.9,5.82,0);
+  flowerBed(g,2.5,0,1.9,2.1).position.y=1.37;
 }
 function updateFloats(dt,tNow){
   for(const f of floats){
@@ -1210,7 +1621,7 @@ function updateFloats(dt,tNow){
       const pos=fl.geometry.attributes.position,base=f.group.userData.bigFlagBase;
       for(let i=0;i<pos.count;i++){
         const bx=base[i*3],by=base[i*3+1];
-        const u=(bx+2.8)/5.6;
+        const u=(bx+2.275)/4.55;
         pos.setZ(i,Math.sin(bx*1.6-tNow*5+by*0.6)*0.22*u);
       }
       pos.needsUpdate=true;
@@ -1219,46 +1630,37 @@ function updateFloats(dt,tNow){
 }
 
 // ---------- marching crowd block behind the floats ----------
+
 function buildCrowdMarch(){
   const COLS=8,ROWS=24;
   const n=COLS*ROWS;
-  const bodyIM=new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.17,0.62,3,8),new THREE.MeshStandardMaterial({roughness:0.9}),n);
-  const headIM=new THREE.InstancedMesh(new THREE.SphereGeometry(0.115,10,8),new THREE.MeshStandardMaterial({roughness:0.7}),n);
-  bodyIM.castShadow=true;headIM.castShadow=true;
-  bodyIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  headIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  scene.add(bodyIM);scene.add(headIM);
-  const cloth=[0xc24334,0x33506e,0xd9c9a3,0x4a6b4f,0xe0e0e0,0xb58a3c,0x8a5a7d,0x2f4858].map(c=>new THREE.Color(c));
+  const parts=makePeopleIM(n);
+  const cloth=[0x9c4a3c,0x3c5064,0xc9b48f,0x54685a,0xd8d4cc,0xa8834f,0x7d6a7a,0x44586a].map(c=>new THREE.Color(c));
+  const pants=[0x33383f,0x4a4238,0x2e3a4a,0x3a3a3a].map(c=>new THREE.Color(c));
   const skin=[0xe8c39a,0xd9a878,0xc98d5f,0xf0d0aa].map(c=>new THREE.Color(c));
+  colorPeople(parts,cloth,pants,skin);
   const people=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    const i=people.length;
-    people.push({col:c,row:r,ph:rng()*6.28,s:0.94+rng()*0.12});
-    bodyIM.setColorAt(i,cloth[(rng()*cloth.length)|0]);
-    headIM.setColorAt(i,skin[(rng()*skin.length)|0]);
+    people.push({col:c,row:r,ph:(r%2)*Math.PI,s:0.95+rng()*0.09});
   }
-  if(bodyIM.instanceColor)bodyIM.instanceColor.needsUpdate=true;
-  if(headIM.instanceColor)headIM.instanceColor.needsUpdate=true;
-  crowdMarch={bodyIM,headIM,people,COLS,ROWS};
-}
-const _cm4=new THREE.Matrix4(),_cq=new THREE.Quaternion(),_ce=new THREE.Euler(),_cv=new THREE.Vector3(),_cs=new THREE.Vector3();
-function updateCrowdMarch(){
-  if(!crowdMarch)return;
-  const {bodyIM,headIM,people}=crowdMarch;
-  for(let i=0;i<people.length;i++){
-    const p=people[i];
-    const x=refX-47-p.row*0.82;
-    const z=(p.col-3.5)*1.05;
-    const bob=Math.abs(Math.sin(refX*3.7+p.row*0.55+p.col*0.31+p.ph))*0.05*(refVelCur>0.03?1:0);
-    _ce.set(0,0,Math.sin(refX*1.85+p.ph)*0.03);_cq.setFromEuler(_ce);
-    _cs.set(p.s,p.s,p.s);
-    _cv.set(x,bob+0.48*p.s,z);_cm4.compose(_cv,_cq,_cs);bodyIM.setMatrixAt(i,_cm4);
-    _cv.set(x,bob+1.05*p.s,z);_cm4.compose(_cv,_cq,_cs);headIM.setMatrixAt(i,_cm4);
-  }
-  bodyIM.instanceMatrix.needsUpdate=true;
-  headIM.instanceMatrix.needsUpdate=true;
+  crowdMarch={parts,people,COLS,ROWS};
 }
 
+function updateCrowdMarch(){
+  if(!crowdMarch)return;
+  const {parts,people}=crowdMarch;
+  const moving=refVelCur>0.03?1:0;
+  for(let i=0;i<people.length;i++){
+    const p=people[i];
+    const x=refX-48-p.row*0.85;
+    const z=(p.col-3.5)*1.05;
+    const phase=refX*3.9+p.ph;
+    const bob=Math.abs(Math.sin(phase))*0.045*moving;
+    const swing=Math.sin(phase)*0.55*moving;
+    setPerson(parts,i,x,bob,z,0,p.s,swing);
+  }
+  finishPeople(parts);
+}
 // ---------- helicopters flypast + doves ----------
 function buildHelisAndDoves(){
   const heliMat=new THREE.MeshStandardMaterial({color:0x44503e,roughness:0.6,metalness:0.3});
@@ -1276,6 +1678,9 @@ function buildHelisAndDoves(){
     const pitot=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.85,6),MAT.dark);
     pitot.rotation.z=Math.PI/2;pitot.position.set(2.35,0.05,0);h.add(pitot);
     const rotor=new THREE.Group();rotor.position.set(0,1.15,0);h.add(rotor);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(3.85,28),
+      new THREE.MeshBasicMaterial({color:0x22262a,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2;rotor.add(disc);
     for(const ry of [0,Math.PI/2]){
       const bl=new THREE.Mesh(new THREE.BoxGeometry(7.6,0.06,0.34),MAT.dark);
       bl.rotation.y=ry;rotor.add(bl);
@@ -1289,7 +1694,7 @@ function buildHelisAndDoves(){
       const skid=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.8,8),MAT.dark);
       skid.rotation.z=Math.PI/2;skid.position.set(0.2,-1.25,sd*0.85);h.add(skid);
     }
-    h.scale.setScalar(1.45);
+    h.scale.setScalar(1.35);
     scene.add(h);
     helis.push({group:h,rotor,trotor,dx:-i*9.5,dy:i*1.4,dz:-i*5});
   }
@@ -1309,16 +1714,16 @@ function buildHelisAndDoves(){
       const wm=new THREE.Mesh(wgeo,new THREE.MeshStandardMaterial({color:0xf4f4f0,side:THREE.DoubleSide,roughness:0.9}));
       wm.castShadow=true;pivot.add(wm);wings.push({pivot,sd});
     }
-    d.scale.setScalar(1.7);
+    d.scale.setScalar(0.7);
     scene.add(d);
-    doves.push({group:d,wings,r:13+(i%5)*3.2,h:21+(i%4)*1.8,sp:0.22+(i%3)*0.035,ph:i*2.4});
+    doves.push({group:d,wings,r:16+(i%5)*3.4,h:26+(i%4)*2.0,sp:0.20+(i%3)*0.03,ph:i*2.4});
   }
 }
 function updateHelisAndDoves(dt,tNow){
   heliX+=24*dt*(running?speedMul:0.25);
   if(heliX>135)heliX=-135;
   for(const h of helis){
-    h.group.position.set(heliX+h.dx,35+h.dy,-17+h.dz);
+    h.group.position.set(heliX+h.dx,37+h.dy,-3+h.dz);
     h.rotor.rotation.y+=dt*38;
     h.trotor.rotation.z+=dt*55;
   }
@@ -1340,9 +1745,9 @@ function updateHelisAndDoves(dt,tNow){
 
 // ---------- robot visuals ----------
 const G1_MATS={
-  silver:new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:0.42,metalness:0.2}),
+  silver:new THREE.MeshStandardMaterial({color:0xc9ced4,roughness:0.5,metalness:0.25}),
   black:new THREE.MeshStandardMaterial({color:0x1f2126,roughness:0.55,metalness:0.3}),
-  white:new THREE.MeshStandardMaterial({color:0xece9e2,roughness:0.42,metalness:0.15}),
+  white:new THREE.MeshStandardMaterial({color:0xdcd8d0,roughness:0.5,metalness:0.15}),
   dark:new THREE.MeshStandardMaterial({color:0x26282d,roughness:0.55,metalness:0.25}),
   gray:new THREE.MeshStandardMaterial({color:0x6d7278,roughness:0.6,metalness:0.2}),
   lens:new THREE.MeshStandardMaterial({color:0x11303f,roughness:0.2,metalness:0.4,emissive:0x1d6f8f,emissiveIntensity:0.9}),
@@ -1390,7 +1795,9 @@ function buildPrimitivesFor(R){
   }
 }
 const woodTex=makeTexture((g,w,h)=>{
-  g.fillStyle='#6e4423';g.fillRect(0,0,w,h);
+  const wg=g.createLinearGradient(0,0,0,h);
+  wg.addColorStop(0,'#7d4a24');wg.addColorStop(0.5,'#633818');wg.addColorStop(1,'#71421f');
+  g.fillStyle=wg;g.fillRect(0,0,w,h);
   for(let i=0;i<150;i++){
     const y=rng()*h;
     g.strokeStyle=rng()<0.55?'rgba(48,27,9,0.20)':'rgba(176,116,58,0.16)';
@@ -1399,126 +1806,194 @@ const woodTex=makeTexture((g,w,h)=>{
     g.stroke();
   }
 },512,256);
-woodTex.repeat.set(3,1);
-const MAT_WOOD=new THREE.MeshStandardMaterial({map:woodTex,roughness:0.55});
-const MAT_STEEL=new THREE.MeshStandardMaterial({color:0x23262a,roughness:0.38,metalness:0.8});
-const MAT_STEEL2=new THREE.MeshStandardMaterial({color:0x3d4247,roughness:0.48,metalness:0.7});
+woodTex.repeat.set(1.4,4.5);woodTex.offset.set(0,0.72);
+const MAT_WOOD=new THREE.MeshStandardMaterial({map:woodTex,roughness:0.42,metalness:0.05});
+const MAT_STEEL=new THREE.MeshStandardMaterial({color:0x30343c,roughness:0.38,metalness:0.72});
+const MAT_STEEL2=new THREE.MeshStandardMaterial({color:0x454b54,roughness:0.42,metalness:0.85});
+const MAT_CHROME_BAYO=new THREE.MeshStandardMaterial({color:0xe6ebf1,roughness:0.28,metalness:0.55});
+const MAT_POLYMER=new THREE.MeshStandardMaterial({color:0x333943,roughness:0.58,metalness:0.12});
+const MAT_POLYMER2=new THREE.MeshStandardMaterial({color:0x424a55,roughness:0.55,metalness:0.12});
+const MAT_RUBBER=new THREE.MeshStandardMaterial({color:0x14161a,roughness:0.92,metalness:0.0});
 function buildRifle(){
-  // Built along +X (butt at x=0, muzzle at x~1.05), then rotated so +X -> +Y.
+  // AK-47 modelled from side-profile reference photos, measured proportions:
+  // 880mm overall; slim stock (butt 120mm tall), thin receiver, long curved
+  // magazine, slim grip and handguard. Built along +X (butt x=0, muzzle
+  // x=0.88), bore line y=0. Outer origin = pistol grip centre (palm).
   const inner=new THREE.Group();
   const add=(mesh)=>{mesh.castShadow=true;inner.add(mesh);return mesh;};
   const bx=(mat,w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return add(m);};
-  const cylX=(r,len,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),mat);m.rotation.z=-Math.PI/2;m.position.set(x,y,z);return add(m);};
-  // --- wooden stock: slim extruded profile (butt, belly, pistol grip, fore-end) ---
+  const cylX=(r,len,mat,x,y,z,seg=14)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),mat);m.rotation.z=-Math.PI/2;m.position.set(x,y,z);return add(m);};
+  const extrude=(shape,depth,mat,bevel=0.004)=>{
+    const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:1,steps:1,curveSegments:16});
+    geo.translate(0,0,-depth/2);
+    return add(new THREE.Mesh(geo,mat));
+  };
+
+  // --- slim wooden buttstock: straight comb, narrow wrist ---
   const ss=new THREE.Shape();
-  ss.moveTo(-0.035,0.030);
-  ss.quadraticCurveTo(0.06,0.005,0.16,-0.004);
-  ss.quadraticCurveTo(0.34,-0.010,0.52,-0.020);
-  ss.quadraticCurveTo(0.60,-0.026,0.605,-0.045);
-  ss.quadraticCurveTo(0.60,-0.068,0.52,-0.072);
-  ss.lineTo(0.285,-0.078);
-  ss.quadraticCurveTo(0.245,-0.082,0.232,-0.115);
-  ss.quadraticCurveTo(0.215,-0.175,0.185,-0.195);
-  ss.quadraticCurveTo(0.150,-0.208,0.132,-0.180);
-  ss.quadraticCurveTo(0.118,-0.135,0.075,-0.108);
-  ss.quadraticCurveTo(0.02,-0.122,-0.012,-0.150);
-  ss.quadraticCurveTo(-0.030,-0.165,-0.035,-0.10);
-  ss.lineTo(-0.035,0.030);
-  const stockGeo=new THREE.ExtrudeGeometry(ss,{depth:0.036,bevelEnabled:true,bevelThickness:0.005,bevelSize:0.005,bevelSegments:1,steps:1});
-  stockGeo.translate(0,0,-0.018);
-  add(new THREE.Mesh(stockGeo,MAT_WOOD));
-  // buttplate
-  const bp=bx(MAT_STEEL2,0.016,0.20,0.046,-0.038,-0.068,0);bp.rotation.z=0.08;
-  // stock ferrule bands around the fore-end
-  for(const bxPos of [0.30,0.52]){
-    const band=new THREE.Mesh(new THREE.TorusGeometry(0.033,0.006,8,20),MAT_STEEL2);
-    band.rotation.y=Math.PI/2;band.scale.set(1,1.35,1);
-    band.position.set(bxPos,-0.048,0);band.castShadow=true;inner.add(band);
+  ss.moveTo(0.0,0.034);
+  ss.quadraticCurveTo(0.10,0.030,0.19,0.020);               // comb, slight drop
+  ss.quadraticCurveTo(0.235,0.014,0.245,0.002);
+  ss.lineTo(0.245,-0.030);
+  ss.quadraticCurveTo(0.20,-0.042,0.145,-0.062);            // wrist underside
+  ss.quadraticCurveTo(0.07,-0.082,0.0,-0.086);              // belly to toe
+  ss.closePath();                                           // butt plate (120mm tall)
+  extrude(ss,0.034,MAT_WOOD,0.006);
+  const bp=bx(MAT_STEEL2,0.008,0.122,0.040,-0.003,-0.026,0);bp.rotation.z=0.02;
+  const swivel=new THREE.Mesh(new THREE.TorusGeometry(0.013,0.0035,8,16),MAT_STEEL2);
+  swivel.position.set(0.055,-0.098,0);add(swivel);
+
+  // --- thin steel receiver + rounded top cover ---
+  const rs=new THREE.Shape();
+  rs.moveTo(0.235,-0.030);rs.lineTo(0.235,0.026);
+  rs.quadraticCurveTo(0.235,0.040,0.265,0.040);
+  rs.lineTo(0.495,0.040);
+  rs.quadraticCurveTo(0.515,0.040,0.515,0.015);
+  rs.lineTo(0.515,-0.030);rs.closePath();
+  extrude(rs,0.040,MAT_STEEL,0.003);
+  const cover=cylX(0.020,0.24,MAT_STEEL,0.375,0.038,0,16);cover.scale.z=0.92;
+  // rear sight block + tangent leaf at the front of the receiver
+  bx(MAT_STEEL,0.055,0.038,0.036,0.515,0.048,0);
+  const leaf=bx(MAT_STEEL2,0.075,0.007,0.024,0.495,0.070,0);leaf.rotation.z=0.12;
+  bx(MAT_STEEL,0.018,0.016,0.032,0.468,0.073,0);
+  // bolt carrier slot + charging handle (right side)
+  bx(new THREE.MeshStandardMaterial({color:0x111317,roughness:0.6,metalness:0.6}),0.13,0.024,0.005,0.40,0.016,0.022);
+  bx(MAT_STEEL2,0.08,0.018,0.007,0.415,0.018,0.024);
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.0065,0.0065,0.035,10),MAT_STEEL);
+  handle.rotation.x=Math.PI/2;handle.position.set(0.452,0.014,0.040);add(handle);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(0.012,12,10),MAT_STEEL);
+  knob.scale.set(1.3,0.85,0.85);knob.position.set(0.452,0.014,0.060);add(knob);
+  // long selector lever (right side)
+  const selPivot=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.009,12),MAT_STEEL2);
+  selPivot.rotation.x=Math.PI/2;selPivot.position.set(0.315,0.006,0.023);add(selPivot);
+  const sel=bx(MAT_STEEL2,0.115,0.016,0.004,0.365,-0.008,0.026);sel.rotation.z=-0.30;
+  for(const px of [0.275,0.475]){
+    const pin=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.048,10),MAT_STEEL2);
+    pin.rotation.x=Math.PI/2;pin.position.set(px,-0.014,0);add(pin);
   }
-  // --- receiver, top cover, rear sight, ejection port, bolt handle ---
-  bx(MAT_STEEL,0.34,0.068,0.05,0.25,0.0,0);
-  bx(MAT_STEEL2,0.28,0.030,0.044,0.24,0.046,0);
-  bx(MAT_STEEL,0.065,0.02,0.042,0.12,0.062,0);
-  const leaf=bx(MAT_STEEL,0.06,0.026,0.038,0.115,0.082,0);leaf.rotation.z=-0.5;
-  bx(new THREE.MeshStandardMaterial({color:0x0a0b0c,roughness:0.85,metalness:0.3}),0.105,0.034,0.005,0.32,0.010,0.026);
-  const bolt=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.009,0.05,8),MAT_STEEL2);
-  bolt.rotation.x=Math.PI/2;bolt.position.set(0.395,0.006,0.042);add(bolt);
-  const knob=new THREE.Mesh(new THREE.SphereGeometry(0.015,10,8),MAT_STEEL2);
-  knob.position.set(0.395,0.006,0.068);add(knob);
-  bx(MAT_STEEL,0.04,0.028,0.012,0.415,-0.012,0.026); // safety paddle
-  // --- barrel assembly: barrel, gas tube/block, muzzle nut rings, front sight, rod, bayonet ---
-  cylX(0.0115,0.64,MAT_STEEL,0.73,0.012,0);
-  cylX(0.009,0.47,MAT_STEEL2,0.65,-0.033,0,10);
-  bx(MAT_STEEL,0.09,0.055,0.042,0.88,-0.010,0);
-  bx(MAT_STEEL2,0.05,0.03,0.04,0.80,-0.038,0); // bayonet lug block
-  cylX(0.0115,0.055,MAT_STEEL2,0.99,0.012,0,12);
-  for(const rx of [0.972,0.995,1.018]){
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.0128,0.0032,8,18),MAT_STEEL);
-    ring.rotation.y=Math.PI/2;ring.position.set(rx,0.012,0);ring.castShadow=true;inner.add(ring);
-  }
-  const muz=new THREE.Mesh(new THREE.CylinderGeometry(0.0075,0.0075,0.014,10),new THREE.MeshStandardMaterial({color:0x0a0a0b,roughness:0.7}));
-  muz.rotation.z=-Math.PI/2;muz.position.set(1.038,0.012,0);add(muz);
-  bx(MAT_STEEL,0.05,0.026,0.038,0.985,0.036,0);                    // front sight base
-  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.0045,0.0045,0.05,6),MAT_STEEL);
-  post.position.set(0.985,0.070,0);add(post);
-  for(const sd of [1,-1]){
-    const ear=bx(MAT_STEEL,0.011,0.052,0.011,0.985,0.066,sd*0.020);
-    ear.rotation.x=sd*-0.38;
-  }
-  cylX(0.0045,0.68,MAT_STEEL2,0.62,-0.054,0,8);                   // cleaning rod
-  const bay=new THREE.Mesh(new THREE.CylinderGeometry(0.0012,0.013,0.32,3),MAT_STEEL2);
-  bay.rotation.z=-Math.PI/2+0.07;bay.position.set(0.92,-0.060,0);bay.scale.z=0.5;add(bay);
-  // --- curved banana magazine with ribs ---
-  const ms=new THREE.Shape();
-  ms.moveTo(0.268,-0.032);
-  ms.quadraticCurveTo(0.352,-0.098,0.405,-0.232);
-  ms.quadraticCurveTo(0.418,-0.256,0.398,-0.260);
-  ms.lineTo(0.338,-0.250);
-  ms.quadraticCurveTo(0.30,-0.14,0.252,-0.048);
-  ms.closePath();
-  const magGeo=new THREE.ExtrudeGeometry(ms,{depth:0.030,bevelEnabled:true,bevelThickness:0.004,bevelSize:0.004,bevelSegments:1});
-  magGeo.translate(0,0,-0.015);
-  add(new THREE.Mesh(magGeo,MAT_STEEL));
-  for(const [rx,ry,ra] of [[0.332,-0.105,-0.52],[0.378,-0.165,-0.36],[0.402,-0.215,-0.18]]){
-    const rib=bx(MAT_STEEL2,0.088,0.013,0.038,rx,ry,0);rib.rotation.z=ra;
-  }
-  bx(MAT_STEEL,0.05,0.026,0.036,0.238,-0.112,0); // mag release
-  // --- trigger guard + trigger ---
+
+  // --- slim angled wooden pistol grip (palm centre 0.305,-0.088) ---
+  const gs=new THREE.Shape();
+  gs.moveTo(0.282,-0.026);gs.lineTo(0.328,-0.026);
+  gs.quadraticCurveTo(0.330,-0.075,0.320,-0.122);
+  gs.quadraticCurveTo(0.316,-0.140,0.296,-0.141);
+  gs.quadraticCurveTo(0.278,-0.140,0.276,-0.108);
+  gs.quadraticCurveTo(0.274,-0.06,0.282,-0.026);
+  extrude(gs,0.032,MAT_WOOD,0.007);
+  bx(MAT_STEEL2,0.040,0.010,0.038,0.298,-0.143,0);
+  // trigger guard + trigger + magazine catch
   const guardCurve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.20,-0.088,0),new THREE.Vector3(0.172,-0.140,0),
-    new THREE.Vector3(0.122,-0.144,0),new THREE.Vector3(0.098,-0.100,0)]);
-  add(new THREE.Mesh(new THREE.TubeGeometry(guardCurve,14,0.006,8),MAT_STEEL));
-  const trig=bx(MAT_STEEL,0.012,0.042,0.009,0.148,-0.118,0);trig.rotation.z=0.35;
-  // --- sling (thinner, hugs the underside) ---
+    new THREE.Vector3(0.398,-0.032,0),new THREE.Vector3(0.396,-0.072,0),
+    new THREE.Vector3(0.350,-0.080,0),new THREE.Vector3(0.330,-0.048,0)]);
+  add(new THREE.Mesh(new THREE.TubeGeometry(guardCurve,14,0.0042,8),MAT_STEEL));
+  const trig=bx(MAT_STEEL,0.008,0.034,0.007,0.366,-0.058,0);trig.rotation.z=0.30;
+  bx(MAT_STEEL2,0.024,0.030,0.026,0.402,-0.040,0);
+
+  // --- long curved 30-round magazine, narrow with ribs ---
+  const ms=new THREE.Shape();
+  ms.moveTo(0.398,-0.028);ms.lineTo(0.452,-0.028);
+  ms.quadraticCurveTo(0.478,-0.11,0.508,-0.195);
+  ms.quadraticCurveTo(0.518,-0.228,0.492,-0.236);
+  ms.lineTo(0.440,-0.224);
+  ms.quadraticCurveTo(0.420,-0.220,0.412,-0.165);
+  ms.quadraticCurveTo(0.400,-0.09,0.398,-0.028);
+  extrude(ms,0.032,MAT_STEEL,0.004);
+  for(let i=0;i<3;i++){
+    const rib=bx(MAT_STEEL2,0.062,0.009,0.040,0.432+i*0.016,-0.085-i*0.050,0);
+    rib.rotation.z=0.22+i*0.12;
+  }
+  const base=bx(MAT_STEEL2,0.062,0.013,0.042,0.468,-0.233,0);base.rotation.z=0.24;
+
+  // --- slim wooden handguard + gas tube cover ---
+  const hg=new THREE.Shape();
+  hg.moveTo(0.515,0.014);hg.lineTo(0.685,0.010);
+  hg.quadraticCurveTo(0.700,0.008,0.700,-0.012);
+  hg.quadraticCurveTo(0.700,-0.034,0.675,-0.037);
+  hg.lineTo(0.535,-0.038);
+  hg.quadraticCurveTo(0.515,-0.038,0.515,-0.012);
+  hg.closePath();
+  extrude(hg,0.044,MAT_WOOD,0.007);
+  for(const sd of [1,-1]) for(let i=0;i<3;i++)
+    bx(new THREE.MeshStandardMaterial({color:0x4a2c14,roughness:0.8}),0.030,0.010,0.004,0.555+i*0.048,-0.012,sd*0.026);
+  cylX(0.0115,0.19,MAT_STEEL2,0.615,0.040,0,12);             // gas tube
+  const gt=new THREE.Shape();
+  gt.moveTo(0.530,0.026);gt.lineTo(0.530,0.046);
+  gt.quadraticCurveTo(0.530,0.058,0.555,0.058);
+  gt.lineTo(0.680,0.055);
+  gt.quadraticCurveTo(0.700,0.053,0.700,0.038);
+  gt.lineTo(0.700,0.026);gt.closePath();
+  extrude(gt,0.036,MAT_WOOD,0.005);
+  bx(MAT_STEEL2,0.015,0.058,0.050,0.698,-0.004,0);           // handguard retainer
+
+  // --- barrel, slanted gas block, cleaning rod ---
+  cylX(0.0095,0.38,MAT_STEEL,0.70,0.004,0,14);
+  const gb=bx(MAT_STEEL,0.042,0.070,0.032,0.722,0.020,0);gb.rotation.z=-0.32;
+  bx(MAT_STEEL,0.045,0.022,0.026,0.730,-0.024,0);            // bayonet lug
+  cylX(0.0032,0.28,MAT_STEEL2,0.66,-0.028,0,8);              // cleaning rod
+
+  // --- tall slim front sight tower with ears + slant muzzle nut ---
+  bx(MAT_STEEL,0.032,0.055,0.030,0.828,0.026,0);
+  cylX(0.0145,0.04,MAT_STEEL,0.828,0.004,0,12);
+  const fpost=new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.003,0.045,8),MAT_STEEL);
+  fpost.position.set(0.828,0.072,0);add(fpost);
+  for(const sd of [1,-1]) bx(MAT_STEEL,0.010,0.052,0.007,0.828,0.064,sd*0.018);
+  const hood=new THREE.Mesh(new THREE.TorusGeometry(0.021,0.004,8,20),MAT_STEEL);
+  hood.rotation.y=Math.PI/2;hood.position.set(0.828,0.082,0);add(hood);
+  const muzzle=cylX(0.0135,0.038,MAT_STEEL2,0.862,0.004,0,14);
+  muzzle.rotation.z=-Math.PI/2+0.35;
+  const bore=new THREE.Mesh(new THREE.CircleGeometry(0.0055,12),
+    new THREE.MeshStandardMaterial({color:0x050607,roughness:0.9}));
+  bore.rotation.y=Math.PI/2;bore.position.set(0.882,0.004,0);inner.add(bore);
+
+  // --- front sling swivel + canvas sling ---
+  const sw2=new THREE.Mesh(new THREE.TorusGeometry(0.013,0.0035,8,16),MAT_STEEL2);
+  sw2.position.set(0.675,-0.050,0);add(sw2);
   const slingCurve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.01,-0.135,0.028),new THREE.Vector3(0.17,-0.235,0.040),
-    new THREE.Vector3(0.39,-0.255,0.040),new THREE.Vector3(0.56,-0.095,0.028)]);
-  const sling=new THREE.Mesh(new THREE.TubeGeometry(slingCurve,22,0.0075,6),
-    new THREE.MeshStandardMaterial({color:0x39442f,roughness:1}));
-  sling.scale.z=0.5;sling.castShadow=true;inner.add(sling);
-  bx(MAT_STEEL2,0.026,0.04,0.014,0.02,-0.128,0.028);
-  bx(MAT_STEEL2,0.026,0.04,0.014,0.565,-0.092,0.028);
+    new THREE.Vector3(0.055,-0.104,0.012),new THREE.Vector3(0.30,-0.168,0.018),
+    new THREE.Vector3(0.52,-0.140,0.018),new THREE.Vector3(0.675,-0.056,0.012)]);
+  const sling=new THREE.Mesh(new THREE.TubeGeometry(slingCurve,24,0.008,6),
+    new THREE.MeshStandardMaterial({color:0x4a5238,roughness:1}));
+  sling.scale.z=0.45;sling.castShadow=true;inner.add(sling);
+
   const outer=new THREE.Group();
-  inner.rotation.z=Math.PI/2;
-  inner.position.y=-0.42;
+  // gun top faces the robot (outer -X), magazine faces forward (+X),
+  // selector side faces the robot's right (+Z)
+  const basis=new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(0,1,0),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1));
+  inner.quaternion.setFromRotationMatrix(basis);
+  inner.position.set(-0.088,-0.305,0);                       // grip centre at origin
   outer.add(inner);
   return outer;
 }
-const RIFLE_CARRY={pos:new THREE.Vector3(0.17,0.12,0.13),euler:new THREE.Euler(-0.32,0,-0.48)};
-const RIFLE_PRESENT={pos:new THREE.Vector3(0.29,0.16,0.0),euler:new THREE.Euler(0,0,-0.06)};
+let _rifleTemplate=null;
+const _palm=new THREE.Vector3(),_fwd=new THREE.Vector3(),_up=new THREE.Vector3(),
+      _right=new THREE.Vector3(),_xAxis=new THREE.Vector3(),_basisM=new THREE.Matrix4();
 function attachRifle(R){
-  const torso=R.bodies['torso_link'].group;
-  const rifle=buildRifle();
-  torso.add(rifle);
+  if(R.rifle)scene.remove(R.rifle);
+  if(!_rifleTemplate)_rifleTemplate=buildRifle();
+  const rifle=_rifleTemplate.clone(true);
+  scene.add(rifle);
   R.rifle=rifle;
   updateRiflePose(R,poseT);
 }
 function updateRiflePose(R,t){
   if(!R.rifle)return;
-  R.rifle.position.lerpVectors(RIFLE_CARRY.pos,RIFLE_PRESENT.pos,t);
-  const q1=new THREE.Quaternion().setFromEuler(RIFLE_CARRY.euler);
-  const q2=new THREE.Quaternion().setFromEuler(RIFLE_PRESENT.euler);
-  R.rifle.quaternion.slerpQuaternions(q1,q2,t);
+  // grip centre sits in the right palm: palm point on the wrist-yaw body
+  const hand=R.bodies['right_wrist_yaw_link'].group;
+  _palm.set(0.095,0,0);
+  hand.localToWorld(_palm);
+  R.rifle.position.copy(_palm);
+  // barrel vertical (slight forward cant), profile facing the robot's right
+  const torso=R.bodies['torso_link'].group;
+  _fwd.set(1,0,0).applyQuaternion(torso.quaternion);
+  _fwd.y=0;_fwd.normalize();
+  const cant=lerp(0.07,0.03,smooth(t));
+  _up.set(0,1,0).addScaledVector(_fwd,cant).normalize();
+  _right.crossVectors(_fwd,new THREE.Vector3(0,1,0)).normalize();
+  _right.applyAxisAngle(_up,-0.38);
+  _xAxis.crossVectors(_up,_right).normalize();
+  _basisM.makeBasis(_xAxis,_up,_right);
+  R.rifle.quaternion.setFromRotationMatrix(_basisM);
 }
 function syncBody(entry){
   const id=entry.id;
@@ -1815,14 +2290,18 @@ function bindUI(){
 let lastFollowCenter=null;
 function applyViewPreset(snap=false){
   if(viewMode==='overview'){
-    if(snap){camera.position.set(26,12,34);controls.target.set(-4,3,-2);}
+    if(snap){camera.position.set(43,16,35);controls.target.set(-11,3,-10);}
   }else if(viewMode==='gate'){
-    if(snap){camera.position.set(15,3.5,9);controls.target.set(-4,8,-26);}
+    if(snap){camera.position.set(19,4.2,13);controls.target.set(-3,9.5,-30);}
   }else if(viewMode==='close'){
-    if(snap){const c=formationCenter();camera.position.set(c.x+3.4,c.y+1.9,c.z+4.2);controls.target.set(c.x,c.y+0.85,c.z);}
+    if(snap){const c=formationCenter();camera.position.set(c.x+3.1,c.y+1.65,c.z+3.7);controls.target.set(c.x,c.y+0.8,c.z);}
+  }else if(viewMode==='south'){
+    if(snap){camera.position.set(31,14,84);controls.target.set(-2,8,8);}
+  }else if(viewMode==='monument'){
+    if(snap){camera.position.set(9,5.5,29);controls.target.set(0,10,48);}
   }else if(viewMode==='follow'){
     const c=formationCenter();
-    if(snap){camera.position.set(c.x-8.5,c.y+4.6,c.z+10.5);controls.target.copy(c);lastFollowCenter=c.clone();}
+    if(snap){camera.position.set(c.x-10.5,c.y+4.8,c.z+7.4);controls.target.set(c.x+1.5,c.y+0.6,c.z);lastFollowCenter=c.clone();}
   }
 }
 
@@ -1848,7 +2327,7 @@ function animate(){
       const pos=flagMesh.geometry.attributes.position;
       for(let i=0;i<pos.count;i++){
         const bx=flagBase[i*3],by=flagBase[i*3+1];
-        const u=(bx+3.2)/6.4;
+        const u=(bx+2.5)/5;
         pos.setZ(i,Math.sin(bx*1.7-tNow*5.5+by*0.7)*0.16*u+Math.sin(bx*3.1-tNow*8)*0.05*u);
       }
       pos.needsUpdate=true;flagMesh.geometry.computeVertexNormals();
@@ -1889,7 +2368,7 @@ async function main(){
   bindUI();
   // URL params for testing / presets
   const viewParam=params.get('view');
-  if(viewParam&&['overview','follow','gate','close'].includes(viewParam)){
+  if(viewParam&&['overview','follow','gate','close','south','monument'].includes(viewParam)){
     viewMode=viewParam;
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view===viewMode));
   }
